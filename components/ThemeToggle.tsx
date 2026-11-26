@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { growCircle, fadeOutCircle, isTouchDevice } from "@/lib/circleOverlay";
 
 export default function ThemeToggle() {
   const [isDark, setIsDark] = useState(false);
@@ -32,12 +33,18 @@ export default function ThemeToggle() {
     };
   }, []);
 
-  const toggle = useCallback((e: React.MouseEvent) => {
+  const toggle = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
     if (isAnimating) return;
     setIsAnimating(true);
 
-    const x = e.clientX;
-    const y = e.clientY;
+    // Keyboard activation reports 0,0 — fall back to the button's center.
+    let x = e.clientX;
+    let y = e.clientY;
+    if (!x && !y) {
+      const r = e.currentTarget.getBoundingClientRect();
+      x = r.left + r.width / 2;
+      y = r.top + r.height / 2;
+    }
 
     // Set the click coordinates as CSS custom properties so the
     // CSS @keyframes vt-reveal animation uses the correct origin.
@@ -60,6 +67,34 @@ export default function ThemeToggle() {
     const doc = document as unknown as {
       startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> };
     };
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isTouch = isTouchDevice();
+
+    if (reducedMotion) {
+      applyTheme();
+      setIsAnimating(false);
+      return;
+    }
+
+    if (isTouch) {
+      // Mobile: view-transition snapshots include the area under the browser's
+      // address bar, which shifts the circle origin upward, and animating
+      // clip-path on a full-page snapshot is janky on phones. Instead, expand a
+      // solid circle overlay (same coordinate space as the tap, GPU-only
+      // transform), swap the theme while it covers the screen, then fade it out.
+      const { overlay, finished } = growCircle(x, y, next ? "#121212" : "#fdfdfb");
+      finished.then(() => {
+        const root = document.documentElement;
+        root.classList.add("no-transitions");
+        applyTheme();
+        fadeOutCircle(overlay).then(() => setIsAnimating(false));
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => root.classList.remove("no-transitions"));
+        });
+      });
+      return;
+    }
 
     if (doc.startViewTransition) {
       const transition = doc.startViewTransition(() => {

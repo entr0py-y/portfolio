@@ -3,6 +3,7 @@
 import Link, { LinkProps } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useCallback, useEffect } from "react";
+import { growCircle, fadeOutCircle, isTouchDevice } from "@/lib/circleOverlay";
 
 interface TransitionLinkProps extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, keyof LinkProps>, LinkProps {
   children: React.ReactNode;
@@ -90,6 +91,31 @@ export default function TransitionLink({ children, href, className, onClick, ...
 
     e.preventDefault();
     transitionRunning = true;
+
+    if (isTouchDevice()) {
+      // Mobile: a page-coloured circle wipes the old page away from the tap
+      // point, the route changes underneath it, then it fades to reveal the
+      // new page. See lib/circleOverlay.ts for why view transitions are skipped.
+      const bg = getComputedStyle(document.body).backgroundColor;
+      const { overlay, finished } = growCircle(x, y, bg);
+      finished
+        .then(
+          () =>
+            new Promise<void>((resolve) => {
+              pendingResolve = resolve;
+              router.push(href);
+              setTimeout(() => {
+                if (pendingResolve === resolve) finishPending();
+              }, 3000);
+            })
+        )
+        .then(() => fadeOutCircle(overlay))
+        .finally(() => {
+          transitionRunning = false;
+        });
+      return;
+    }
+
     document.documentElement.classList.add("vt-nav");
 
     const transition = doc.startViewTransition(
