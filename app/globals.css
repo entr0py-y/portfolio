@@ -186,14 +186,15 @@ a, button {
     background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
     border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
     box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
 }
 
-/* Active press feel for all clickable elements */
-a:active, button:active {
-  transform: scale(0.97);
-  transition-duration: 0.1s;
+/* Active press feel for all clickable elements (mouse only — on touch it
+   fires at the start of every scroll gesture and makes the page jitter). */
+@media (hover: hover) and (pointer: fine) {
+  a:active, button:active {
+    transform: scale(0.97);
+    transition-duration: 0.1s;
+  }
 }
 
 /* =========================================
@@ -330,19 +331,25 @@ html.vt-nav::view-transition-new(root) {
   transition:
     transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
     box-shadow 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-  transform: translateZ(0);
-  will-change: transform;
 }
 
-.smooth-card:hover {
-  transform: translateY(-2px) scale(1.02) translateZ(0);
-}
+/* Hover/press motion only for real mouse pointers. On phones, :hover sticks
+   after a tap and :active fires whenever a scroll starts on a card, which made
+   whole lists jitter. Permanent GPU layers per card (translateZ/will-change/
+   backface-visibility) also caused flicker on mobile Safari/Chrome. */
+@media (hover: hover) and (pointer: fine) {
+  .smooth-card {
+    will-change: transform;
+  }
 
-.smooth-card:active {
-  transform: translateY(0) scale(0.99) translateZ(0);
-  transition-duration: 0.1s;
+  .smooth-card:hover {
+    transform: translateY(-2px) scale(1.02);
+  }
+
+  .smooth-card:active {
+    transform: translateY(0) scale(0.99);
+    transition-duration: 0.1s;
+  }
 }
 
 /* =========================================
