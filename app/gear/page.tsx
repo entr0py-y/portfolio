@@ -1,119 +1,6 @@
 import Image from "next/image";
 import PageShell from "@/components/PageShell";
-
-interface PcSpec {
-  label: string;
-  value: string;
-}
-
-interface GearItem {
-  name: string;
-  detail: string;
-  image: string;
-  url: string;
-}
-
-interface GearCategory {
-  title: string;
-  jp: string;
-  items: GearItem[];
-}
-
-const pcSpecs: PcSpec[] = [
-  { label: "CPU", value: "Ryzen 7 9700X" },
-  { label: "GPU", value: "Gigabyte RTX 5070 OC 12GB" },
-  { label: "RAM", value: "32GB DDR5 7000MT/s Patriot Viper Venom" },
-  { label: "Storage", value: "ADATA XPG Gammix S60 1TB Gen4" },
-  { label: "Motherboard", value: "MSI B850 Gaming Pro WiFi 6E" },
-  { label: "PSU", value: "MSI 850W 80+ Gold" },
-];
-
-const gearCategories: GearCategory[] = [
-  {
-    title: "Desk & Peripherals",
-    jp: "周辺機器",
-    items: [
-      {
-        name: "Redragon K617 Fizz",
-        detail: "60% mechanical keyboard",
-        image: "/gear/redragon-k617-fizz.png",
-        url: "https://www.amazon.in/s?k=Redragon+K617+Fizz",
-      },
-      {
-        name: "Redragon Predator Pro",
-        detail: "Wireless gaming mouse",
-        image: "/gear/redragon-predator-pro.png",
-        url: "https://www.amazon.in/s?k=Redragon+Predator+Pro",
-      },
-      {
-        name: "8BitDo Ultimate 2",
-        detail: "Wireless controller · White with dock",
-        image: "/gear/8bitdo-ultimate-2.jpg",
-        url: "https://www.amazon.in/s?k=8BitDo+Ultimate+controller",
-      },
-    ],
-  },
-  {
-    title: "Audio & Sound",
-    jp: "音響",
-    items: [
-      {
-        name: "Tangzu Wan'er SG2",
-        detail: "IEMs · Red Lion Edition",
-        image: "/gear/tangzu-waner.jpg",
-        url: "https://www.amazon.in/s?k=Tangzu+Wan%27er+SG2",
-      },
-      {
-        name: "Audiocular D07",
-        detail: "Portable DAC",
-        image: "/gear/audiocular-d07.png",
-        url: "https://www.amazon.in/s?k=Audiocular+D07+DAC",
-      },
-      {
-        name: "HyperX Cloud Stinger 2",
-        detail: "Headphones",
-        image: "/gear/hyperx-stinger2.jpg",
-        url: "https://www.amazon.in/s?k=HyperX+Cloud+Stinger+2",
-      },
-      {
-        name: "OnePlus Buds 4",
-        detail: "Wireless earbuds",
-        image: "/gear/oneplus-buds4.png",
-        url: "https://www.oneplus.in/buds-4",
-      },
-    ],
-  },
-  {
-    title: "Daily Tech & Mobile",
-    jp: "日常機器",
-    items: [
-      {
-        name: "MacBook Air M1",
-        detail: "Portable setup",
-        image: "/gear/macbook-air-m1.jpg",
-        url: "https://www.amazon.in/s?k=MacBook+Air+M1",
-      },
-      {
-        name: "OnePlus Nord 5",
-        detail: "Daily driver · 12/256",
-        image: "/gear/oneplus-nord5.png",
-        url: "https://www.oneplus.in/nord-5",
-      },
-    ],
-  },
-  {
-    title: "Analog & Tools",
-    jp: "道具",
-    items: [
-      {
-        name: "Pentel GraphGear 1000",
-        detail: "Drafting mechanical pencil",
-        image: "/gear/pentel-graphgear-1000.jpg",
-        url: "https://www.amazon.in/s?k=Pentel+GraphGear+1000",
-      },
-    ],
-  },
-];
+import { pcSpecs, gearCategories } from "@/lib/content";
 
 export default function GearPage() {
   return (
@@ -139,6 +26,7 @@ export default function GearPage() {
               fill
               className="object-cover object-center"
               priority
+              unoptimized
               sizes="(max-width: 768px) 100vw, 650px"
             />
           </div>

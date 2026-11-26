@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Epilogue, Manrope, Caveat } from "next/font/google";
 import TopNav from "@/components/TopNav";
+import { RouteTransitionListener } from "@/components/TransitionLink";
 import BackgroundCharacter from "@/components/BackgroundCharacter";
 import Preloader from "@/components/Preloader";
+import PersistentMusicEmbed from "@/components/PersistentMusicEmbed";
 import { SwarmRebuild } from "@/components/swarm-rebuild";
 import "./globals.css";
 
@@ -105,11 +107,13 @@ export default function RootLayout({
       </head>
       <body>
         <div id="pre-veil" aria-hidden="true" />
+        <RouteTransitionListener />
         <Preloader />
         <SwarmRebuild />
         <BackgroundCharacter />
         <TopNav />
         {children}
+        <PersistentMusicEmbed />
       </body>
     </html>
   );

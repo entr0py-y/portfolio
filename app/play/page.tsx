@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import PageShell from "@/components/PageShell";
+import { loadSteamData, peekSteamData } from "@/lib/steam-cache";
 
 interface SteamGame {
   appid: number;
@@ -79,26 +80,28 @@ function GameImage({ game, sizes, className }: { game: SteamGame; sizes: string;
 }
 
 export default function PlayingPage() {
-  const [data, setData] = useState<SteamData | null>(null);
-  const [loading, setLoading] = useState(true);
+  // If the site preloader already fetched Steam data, render it immediately.
+  const [data, setData] = useState<SteamData | null>(() => {
+    const cached = peekSteamData();
+    if (!cached) return null;
+    return cached.ok ? (cached.data as SteamData) : FALLBACK_DATA;
+  });
+  const [loading, setLoading] = useState(() => peekSteamData() === null);
   const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
-    fetch("/api/steam")
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch Steam data");
-        return res.json();
-      })
-      .then((d) => {
-        setData(d);
-        setLoading(false);
-      })
-      .catch(() => {
-        // Fallback gracefully so page remains functional and attractive
-        setData(FALLBACK_DATA);
-        setLoading(false);
-      });
-  }, []);
+    if (!loading) return;
+    let cancelled = false;
+    loadSteamData().then((result) => {
+      if (cancelled) return;
+      // Fallback gracefully so page remains functional and attractive
+      setData(result.ok ? (result.data as SteamData) : FALLBACK_DATA);
+      setLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [loading]);
 
   const displayData = data || FALLBACK_DATA;
   const recentGames = displayData.recentlyPlayed.slice(0, 3);
