@@ -3,29 +3,7 @@
 import { useState, useEffect } from "react";
 import PageShell from "@/components/PageShell";
 import { stopSwarm } from "@/components/swarm-rebuild";
-
-// 12 sketches arranged so column heights balance evenly in 4-column (desktop) and 2-column (mobile) masonry
-const sketches = [
-  // Col 1 items (tall + short + medium):
-  { src: "/sketch/sketch7.jpeg", width: 1080, height: 1920, aspect: "1080/1920", title: "Sketch 1" },
-  { src: "/sketch/sketch1.png", width: 1000, height: 732, aspect: "1000/732", title: "Sketch 2" },
-  { src: "/sketch/sketch4.jpeg", width: 1080, height: 1351, aspect: "1080/1351", title: "Sketch 3" },
-
-  // Col 2 items (tall + short + medium):
-  { src: "/sketch/sketch8.jpeg", width: 1080, height: 1920, aspect: "1080/1920", title: "Sketch 4" },
-  { src: "/sketch/sketch2.jpeg", width: 1000, height: 750, aspect: "1000/750", title: "Sketch 5" },
-  { src: "/sketch/sketch5.jpeg", width: 1080, height: 1350, aspect: "1080/1350", title: "Sketch 6" },
-
-  // Col 3 items (medium + square + medium):
-  { src: "/sketch/sketch3.jpeg", width: 800, height: 1000, aspect: "800/1000", title: "Sketch 7" },
-  { src: "/sketch/24.jpg", width: 736, height: 736, aspect: "1/1", title: "Sketch 8" },
-  { src: "/sketch/23.jpg", width: 736, height: 981, aspect: "736/981", title: "Sketch 9" },
-
-  // Col 4 items (medium + square + medium):
-  { src: "/sketch/sketch6.jpeg", width: 1080, height: 1350, aspect: "1080/1350", title: "Sketch 10" },
-  { src: "/sketch/25.jpg", width: 736, height: 736, aspect: "1/1", title: "Sketch 11" },
-  { src: "/sketch/26.jpg", width: 735, height: 897, aspect: "735/897", title: "Sketch 12" },
-];
+import { sketches } from "@/lib/content";
 
 export default function SketchingPage() {
   const [selectedSketch, setSelectedSketch] = useState<number | null>(null);

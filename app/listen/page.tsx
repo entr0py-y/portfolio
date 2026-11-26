@@ -1,4 +1,5 @@
 import PageShell from "@/components/PageShell";
+import { MUSIC_EMBED_HEIGHT, MUSIC_EMBED_SLOT_ID } from "@/lib/music-embed";
 
 export default function ListeningPage() {
   return (
@@ -12,15 +13,10 @@ export default function ListeningPage() {
           className="rounded-2xl bg-[var(--color-surface)] border-[1.5px] border-[var(--color-on-background)] p-3 backdrop-blur-sm smooth-card"
           style={{ backdropFilter: "blur(8px)" }}
         >
-          <iframe
-            allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
-            frameBorder="0"
-            height="450"
-            sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
-            src="https://embed.music.apple.com/in/playlist/plastic-airbag/pl.u-8aAVZ5bUvqN74DV?theme=dark"
-            className="w-full rounded-xl"
-            style={{ maxWidth: "100%", overflow: "hidden", background: "transparent" }}
-          />
+          {/* The Apple Music player is mounted once in the root layout
+              (PersistentMusicEmbed) and positioned over this slot, so it is
+              already loaded when this page opens. */}
+          <div id={MUSIC_EMBED_SLOT_ID} className="w-full rounded-xl" style={{ height: MUSIC_EMBED_HEIGHT }} />
         </div>
 
         <div className="mt-10 flex flex-col gap-4 text-[13px] leading-[1.6] font-medium text-[var(--color-on-background)]">

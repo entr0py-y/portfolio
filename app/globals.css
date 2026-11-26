@@ -306,6 +306,12 @@ a:active, button:active {
   mix-blend-mode: normal;
 }
 
+/* Page navigation uses the same circle animation as theme toggle. */
+html.vt-nav::view-transition-new(root) {
+  animation-duration: 1400ms;
+  animation-timing-function: ease-in-out;
+}
+
 @keyframes vt-reveal {
   from {
     clip-path: circle(0px at var(--vt-x) var(--vt-y));
