@@ -65,7 +65,7 @@ export default function SketchingPage() {
         <p className="text-[12px] text-[var(--color-outline)] mt-6 italic">
           Consider following my{" "}
           <a
-            href="https://instagram.com/yeagr.art"
+            href="https://www.instagram.com/sinofenvy0"
             target="_blank"
             rel="noopener noreferrer"
             className="interactive-word"
