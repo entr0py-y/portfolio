@@ -95,14 +95,24 @@ export default function ProjectsPage() {
               <h2 className="text-[20px] font-bold text-[var(--color-on-background)] m-0">
                 Copify
               </h2>
-              <a
-                href="https://github.com/entr0py-y/copify"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[12px] text-[var(--color-highlight)] hover:underline flex items-center gap-1 font-medium"
-              >
-                GitHub Repo ↗
-              </a>
+              <div className="flex items-center gap-4">
+                <a
+                  href="https://copify.sylk.monster"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[12px] text-[var(--color-highlight)] hover:underline flex items-center gap-1 font-medium"
+                >
+                  Live ↗
+                </a>
+                <a
+                  href="https://github.com/entr0py-y/copify"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[12px] text-[var(--color-highlight)] hover:underline flex items-center gap-1 font-medium"
+                >
+                  GitHub Repo ↗
+                </a>
+              </div>
             </div>
             <div className="text-[13px] text-[var(--color-outline)] font-medium mb-2">
               Web-Based File & Text Transfer Platform · Feb 2026 – Jul 2026
