@@ -22,7 +22,6 @@
 
   --color-paper: #f6f3ec;
   --color-rule: rgba(26, 26, 26, 0.1);
-  --color-live: #3aa86b;
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-soft: cubic-bezier(0.45, 0, 0.2, 1);
 
@@ -600,28 +599,6 @@ img {
   transform: translateY(-6px);
 }
 
-/* Live status dot */
-.live-dot {
-  position: relative;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-live);
-  flex-shrink: 0;
-}
-.live-dot::after {
-  content: "";
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  border: 1px solid var(--color-live);
-  animation: live-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-@keyframes live-ping {
-  0% { transform: scale(0.6); opacity: 0.9; }
-  80%, 100% { transform: scale(1.8); opacity: 0; }
-}
-
 /* Small rounded chip */
 .chip {
   transition: border-color 0.45s var(--ease-soft), background-color 0.45s var(--ease-soft);
@@ -1166,9 +1143,9 @@ html.dark-mode .tile { outline: 1px solid rgba(253, 253, 251, 0.09); outline-off
   border: 1px solid var(--color-outline);
 }
 .timeline .t-item.now::before {
-  background: var(--color-live);
-  border-color: var(--color-live);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-live) 20%, transparent);
+  background: var(--color-highlight);
+  border-color: var(--color-highlight);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-highlight) 20%, transparent);
 }
 
 /* Stat tiles */

@@ -57,7 +57,7 @@ export default function WorkPage() {
                 Embedded Systems &amp; Android Development Intern
               </h3>
               <span className="chip h-[24px] text-[11px]">
-                <span className="live-dot" /> Sep 2026 – now
+                Sep 2026 – now
               </span>
             </div>
             <div className="text-[13.5px] text-[var(--color-highlight)] font-bold mt-2 mb-3">Exponent Solutions / Skyjumper</div>
