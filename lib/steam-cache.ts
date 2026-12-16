@@ -16,7 +16,13 @@ export function loadSteamData(): Promise<SteamResult> {
       .then((data): SteamResult => ({ ok: true, data }))
       .catch((): SteamResult => ({ ok: false }))
       .then((result) => {
-        settled = result;
+        if (result.ok) {
+          settled = result;
+        } else {
+          // Do not keep a failure: the next caller retries the request.
+          settled = null;
+          promise = null;
+        }
         return result;
       });
   }

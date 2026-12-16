@@ -12,8 +12,38 @@ interface SteamGame {
   img_icon_url: string;
 }
 
+interface OutGame { appid: number; imageUrl: string }
+
+// Newer Steam apps keep their art under a hashed folder, so the guessed
+// capsule URL 404s. Check it once (cached), and fall back to the real header.
+async function resolveImage(game: OutGame): Promise<OutGame> {
+  try {
+    const head = await fetch(game.imageUrl, { method: "HEAD", next: { revalidate: 86400 } });
+    if (head.ok && (head.headers.get("content-type") || "").startsWith("image/")) return game;
+    const res = await fetch(`https://store.steampowered.com/api/appdetails?appids=${game.appid}&filters=basic`, { next: { revalidate: 86400 } });
+    const json = await res.json();
+    const header = json?.[game.appid]?.data?.header_image;
+    return header ? { ...game, imageUrl: header } : game;
+  } catch {
+    return game;
+  }
+}
+
+async function withResolvedImages<T extends { recentlyPlayed: OutGame[] }>(data: T): Promise<T> {
+  return { ...data, recentlyPlayed: await Promise.all(data.recentlyPlayed.map(resolveImage)) };
+}
+
 export async function GET() {
   if (!STEAM_API_KEY || (!STEAM_ID_1 && !STEAM_ID_2)) {
+    // Local development has no Steam key: show the live site's data instead.
+    if (process.env.NODE_ENV !== "production") {
+      try {
+        const live = await fetch("https://www.sylk.monster/api/steam", { cache: "no-store" });
+        if (live.ok) return NextResponse.json(await withResolvedImages(await live.json()));
+      } catch {
+        // fall through to the error below
+      }
+    }
     return NextResponse.json(
       { error: "Steam API key or Steam IDs not configured." },
       { status: 500 }
@@ -96,7 +126,7 @@ export async function GET() {
     const totalPlaytimeHours = Math.round(totalPlaytimeMinutes / 60 * 10) / 10;
 
     // Recently played (formatted & limited)
-    const recentlyPlayed = recentGames
+    const recentlyPlayed = await withResolvedImages({ recentlyPlayed: recentGames
       .sort((a, b) => (b.playtime_2weeks || 0) - (a.playtime_2weeks || 0))
       .slice(0, 5)
       .map((g: SteamGame) => ({
@@ -106,7 +136,7 @@ export async function GET() {
         iconUrl: `https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/${g.appid}/${g.img_icon_url}.jpg`,
         playtimeThisWeek: Math.round((g.playtime_2weeks || 0) / 60 * 10) / 10,
         playtimeTotal: Math.round(g.playtime_forever / 60 * 10) / 10,
-      }));
+      })) }).then((d) => d.recentlyPlayed);
 
     // Library — top 30 by playtime
     const library = allGames

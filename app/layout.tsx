@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Epilogue, Manrope, Caveat } from "next/font/google";
+import { Epilogue, Manrope, Caveat, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import TopNav from "@/components/TopNav";
 import { RouteTransitionListener } from "@/components/TransitionLink";
 import BackgroundCharacter from "@/components/BackgroundCharacter";
 import Preloader from "@/components/Preloader";
 import PersistentMusicEmbed from "@/components/PersistentMusicEmbed";
-import { SwarmRebuild } from "@/components/swarm-rebuild";
+import CommandPalette from "@/components/CommandPalette";
 import "./globals.css";
 
 const epilogue = Epilogue({
@@ -17,6 +17,21 @@ const epilogue = Epilogue({
 const manrope = Manrope({
   subsets: ["latin"],
   variable: "--font-manrope",
+  display: "swap",
+});
+
+const instrument = Instrument_Serif({
+  weight: "400",
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+  variable: "--font-instrument",
+  display: "swap",
+});
+
+const jetbrains = JetBrains_Mono({
+  weight: ["400", "500"],
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
   display: "swap",
 });
 
@@ -48,72 +63,26 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${epilogue.variable} ${manrope.variable} ${caveat.variable}`}
+      className={`${epilogue.variable} ${manrope.variable} ${caveat.variable} ${instrument.variable} ${jetbrains.variable}`}
       suppressHydrationWarning
       data-scroll-behavior="smooth"
     >
       <head>
-        <style
-          dangerouslySetInnerHTML={{
-            __html: `
-              html:not(.swarm-ready) body {
-                opacity: 0 !important;
-              }
-              html.swarm-navigating body {
-                opacity: 0.15 !important;
-              }
-              #pre-veil {
-                position: fixed;
-                inset: 0;
-                background-color: #fdfdfb;
-                z-index: 2147483640;
-                pointer-events: none;
-              }
-              html.dark-mode #pre-veil {
-                background-color: #121212;
-              }
-              html.swarm-ready #pre-veil {
-                display: none !important;
-              }
-            `,
-          }}
-        />
+        {/* Apply the saved theme before first paint so dark mode never flashes light. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  var saved = localStorage.getItem('theme');
-                  var isDark = saved === 'dark';
-                  if (isDark) {
-                    document.documentElement.classList.add('dark-mode');
-                  } else {
-                    document.documentElement.classList.remove('dark-mode');
-                  }
-
-                  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                    document.documentElement.classList.add('swarm-ready');
-                  }
-
-                  setTimeout(function() {
-                    document.documentElement.classList.add('swarm-ready');
-                    document.documentElement.classList.remove('swarm-navigating');
-                  }, 2000);
-                } catch (e) {}
-              })();
-            `,
+            __html: `try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark-mode')}catch(e){}`,
           }}
         />
       </head>
       <body>
-        <div id="pre-veil" aria-hidden="true" />
         <RouteTransitionListener />
         <Preloader />
-        <SwarmRebuild />
         <BackgroundCharacter />
         <TopNav />
         {children}
         <PersistentMusicEmbed />
+        <CommandPalette />
       </body>
     </html>
   );

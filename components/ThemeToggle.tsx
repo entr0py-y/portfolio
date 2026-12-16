@@ -1,18 +1,17 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
-import { growCircle, fadeOutCircle, isTouchDevice } from "@/lib/circleOverlay";
+import { useEffect, useState, useCallback, useRef } from "react";
+import { flushSync } from "react-dom";
+import { runCircleTransition } from "@/lib/circleTransition";
 
 export default function ThemeToggle() {
   const [isDark, setIsDark] = useState(false);
-  const [isAnimating, setIsAnimating] = useState(false);
+  const busy = useRef(false);
 
   useEffect(() => {
     const syncTheme = () => {
-      const dark =
-        document.documentElement.classList.contains("dark-mode") ||
-        localStorage.getItem("theme") === "dark";
-      setIsDark(dark);
+      // The class on <html> is the single source of truth.
+      setIsDark(document.documentElement.classList.contains("dark-mode"));
     };
 
     syncTheme();
@@ -34,10 +33,10 @@ export default function ThemeToggle() {
   }, []);
 
   const toggle = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
-    if (isAnimating) return;
-    setIsAnimating(true);
+    if (busy.current) return;
+    busy.current = true;
 
-    // Keyboard activation reports 0,0 — fall back to the button's center.
+    // Keyboard activation reports 0,0: grow from the button's centre instead.
     let x = e.clientX;
     let y = e.clientY;
     if (!x && !y) {
@@ -46,69 +45,19 @@ export default function ThemeToggle() {
       y = r.top + r.height / 2;
     }
 
-    // Set the click coordinates as CSS custom properties so the
-    // CSS @keyframes vt-reveal animation uses the correct origin.
-    document.documentElement.style.setProperty("--vt-x", `${x}px`);
-    document.documentElement.style.setProperty("--vt-y", `${y}px`);
+    const root = document.documentElement;
+    const next = !root.classList.contains("dark-mode");
 
-    const next = !isDark;
-
-    const applyTheme = () => {
-      setIsDark(next);
-      if (next) {
-        document.documentElement.classList.add("dark-mode");
-        localStorage.setItem("theme", "dark");
-      } else {
-        document.documentElement.classList.remove("dark-mode");
-        localStorage.setItem("theme", "light");
-      }
-    };
-
-    const doc = document as unknown as {
-      startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> };
-    };
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isTouch = isTouchDevice();
-
-    if (reducedMotion) {
-      applyTheme();
-      setIsAnimating(false);
-      return;
-    }
-
-    if (isTouch) {
-      // Mobile: view-transition snapshots include the area under the browser's
-      // address bar, which shifts the circle origin upward, and animating
-      // clip-path on a full-page snapshot is janky on phones. Instead, expand a
-      // solid circle overlay (same coordinate space as the tap, GPU-only
-      // transform), swap the theme while it covers the screen, then fade it out.
-      const { overlay, finished } = growCircle(x, y, next ? "#121212" : "#fdfdfb");
-      finished.then(() => {
-        const root = document.documentElement;
-        root.classList.add("no-transitions");
-        applyTheme();
-        fadeOutCircle(overlay).then(() => setIsAnimating(false));
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => root.classList.remove("no-transitions"));
-        });
-      });
-      return;
-    }
-
-    if (doc.startViewTransition) {
-      const transition = doc.startViewTransition(() => {
-        applyTheme();
-      });
-
-      transition.finished.then(() => {
-        setIsAnimating(false);
-      });
-    } else {
-      applyTheme();
-      setIsAnimating(false);
-    }
-  }, [isDark, isAnimating]);
+    runCircleTransition(x, y, () => {
+      root.classList.toggle("dark-mode", next);
+      localStorage.setItem("theme", next ? "dark" : "light");
+      // Render the new icon now so it is part of the revealed snapshot.
+      flushSync(() => setIsDark(next));
+      window.dispatchEvent(new Event("themechange"));
+    }, { ring: false }).finally(() => {
+      busy.current = false;
+    });
+  }, []);
 
   return (
     <button

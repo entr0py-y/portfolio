@@ -3,17 +3,13 @@
 import Link, { LinkProps } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useCallback, useEffect } from "react";
-import { growCircle, fadeOutCircle, isTouchDevice } from "@/lib/circleOverlay";
+import { canAnimateCircle, runCircleTransition } from "@/lib/circleTransition";
 
 interface TransitionLinkProps extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, keyof LinkProps>, LinkProps {
   children: React.ReactNode;
   href: string;
   className?: string;
 }
-
-type ViewTransitionDoc = Document & {
-  startViewTransition?: (cb: () => Promise<void> | void) => { finished: Promise<void> };
-};
 
 // Store the last interaction coordinates globally.
 // pointerdown fires before click and always has correct coordinates (mouse + touch).
@@ -25,7 +21,6 @@ let listenerAttached = false;
 // new route has committed, which tells the browser to snapshot the new page and
 // start the circle reveal.
 let pendingResolve: (() => void) | null = null;
-let transitionRunning = false;
 
 function finishPending() {
   const resolve = pendingResolve;
@@ -43,16 +38,43 @@ function ensureListeners() {
 }
 
 /**
- * Mount once in the root layout. Resolves the pending view transition when the
- * route actually changes, so the circle reveals the fully rendered next page.
+ * Resolves once the page that just rendered has its fonts and images ready, so the
+ * circle reveals finished content instead of a page that is still loading.
+ * Capped so a slow image can never freeze navigation.
+ */
+export function waitForPageReady(capMs = 1500): Promise<void> {
+  const fonts = document.fonts?.ready ?? Promise.resolve();
+  const images = Array.from(document.images)
+    .filter((img) => !img.complete)
+    .map(
+      (img) =>
+        new Promise<void>((resolve) => {
+          img.addEventListener("load", () => resolve(), { once: true });
+          img.addEventListener("error", () => resolve(), { once: true });
+        })
+    );
+  // setTimeout, not requestAnimationFrame: rAF is paused while a view transition runs.
+  // Everything already loaded (the usual case, thanks to the preloader): go next tick.
+  const settle = images.length ? 40 : 0;
+  const settled = Promise.all([fonts, ...images]).then(() => new Promise<void>((r) => setTimeout(r, settle)));
+  const cap = new Promise<void>((r) => setTimeout(r, capMs));
+  return Promise.race([settled, cap]);
+}
+
+/**
+ * Mount once in the root layout. Resolves the pending navigation once the new route
+ * has rendered and its content is ready.
  */
 export function RouteTransitionListener() {
   const pathname = usePathname();
   useEffect(() => {
-    // The new route has committed to the DOM. Resolve right away: during a
-    // view transition the browser suppresses rendering, so requestAnimationFrame
-    // would never fire here and the page would stay frozen until the timeout.
-    finishPending();
+    let cancelled = false;
+    waitForPageReady().then(() => {
+      if (!cancelled) finishPending();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [pathname]);
   return null;
 }
@@ -73,54 +95,29 @@ export default function TransitionLink({ children, href, className, onClick, ...
       return;
     }
 
-    // Use the globally captured pointer coordinates (fallback: click coords, e.g. keyboard → center-ish).
-    const x = lastX || e.clientX;
-    const y = lastY || e.clientY;
-    document.documentElement.style.setProperty("--vt-x", `${x}px`);
-    document.documentElement.style.setProperty("--vt-y", `${y}px`);
-
-    const doc = document as ViewTransitionDoc;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isInternal = href.startsWith("/");
     const samePage = href.split(/[?#]/)[0] === pathname;
-
-    // Fall back to a normal Next.js navigation when the circle can't (or shouldn't) run.
-    if (!doc.startViewTransition || reducedMotion || !isInternal || samePage || transitionRunning) {
-      return;
-    }
+    // Normal Next.js navigation when the circle can't (or shouldn't) run.
+    if (!isInternal || samePage || !canAnimateCircle()) return;
 
     e.preventDefault();
-    transitionRunning = true;
-
-    if (isTouchDevice()) {
-      // Mobile: a page-coloured circle wipes the old page away from the tap
-      // point, the route changes underneath it, then it fades to reveal the
-      // new page. See lib/circleOverlay.ts for why view transitions are skipped.
-      const bg = getComputedStyle(document.body).backgroundColor;
-      const { overlay, finished } = growCircle(x, y, bg);
-      finished
-        .then(
-          () =>
-            new Promise<void>((resolve) => {
-              pendingResolve = resolve;
-              router.push(href);
-              setTimeout(() => {
-                if (pendingResolve === resolve) finishPending();
-              }, 3000);
-            })
-        )
-        .then(() => fadeOutCircle(overlay))
-        .finally(() => {
-          transitionRunning = false;
-        });
-      return;
+    // Pointer coordinates (captured on pointerdown). Keyboard activation has
+    // detail 0: grow from the link itself, not from wherever the mouse last was.
+    let x = lastX || e.clientX;
+    let y = lastY || e.clientY;
+    if (e.detail === 0) {
+      const r = e.currentTarget.getBoundingClientRect();
+      x = r.left + r.width / 2;
+      y = r.top + r.height / 2;
     }
 
-    document.documentElement.classList.add("vt-nav");
-
-    const transition = doc.startViewTransition(
+    router.prefetch(href);
+    runCircleTransition(
+      x,
+      y,
       () =>
         new Promise<void>((resolve) => {
+          // Resolved by RouteTransitionListener once the new page and its images are ready.
           pendingResolve = resolve;
           router.push(href);
           // Safety net: never leave the page frozen if the route is slow or fails.
@@ -129,11 +126,6 @@ export default function TransitionLink({ children, href, className, onClick, ...
           }, 3000);
         })
     );
-
-    transition.finished.finally(() => {
-      transitionRunning = false;
-      document.documentElement.classList.remove("vt-nav");
-    });
   }, [onClick, href, pathname, router]);
 
   return (

@@ -1,145 +1,138 @@
-"use client";
-
 import PageShell from "@/components/PageShell";
+
+type Project = {
+  name: string;
+  kind: string;
+  period: string;
+  summary: string;
+  tags: string[];
+  details: string[];
+  links: { label: string; href: string }[];
+};
+
+const projects: Project[] = [
+  {
+    name: "Vision-Aid",
+    kind: "Assistive System for Visually Impaired",
+    period: "Feb – Jul 2026",
+    summary:
+      "An assistive IoT solution combining wearable ESP32 microcontrollers with real-time computer vision to empower visually impaired individuals.",
+    tags: ["Android", "ESP32", "YOLO", "IoT"],
+    details: [
+      "Developed an Android assistive app integrating ESP32-based hardware and real-time sensor data",
+      "Integrated YOLO-based detection and SOS emergency alert system",
+      "Built Wi-Fi communication pipeline connecting embedded hardware with backend APIs",
+      "Implemented voice feedback and emergency assistance features for accessibility",
+    ],
+    links: [{ label: "GitHub", href: "https://github.com/entr0py-y/VisionAI" }],
+  },
+  {
+    name: "Encrypt-Plus",
+    kind: "Cryptographic Security & Quantum Readiness Analyzer",
+    period: "Feb – Apr 2026",
+    summary:
+      "A developer security analysis tool designed to audit repositories and evaluate cryptographic algorithms for post-quantum vulnerability.",
+    tags: ["Security", "Cryptography", "Post-quantum"],
+    details: [
+      "Developed a cryptographic security analyzer for repositories and codebases",
+      "Implemented quantum-readiness assessment for cryptographic algorithms",
+      "Generated reports to track cryptographic security findings",
+      "Automated vulnerability detection and security risk analysis",
+    ],
+    links: [{ label: "GitHub", href: "https://github.com/entr0py-y/EncryptPlus" }],
+  },
+  {
+    name: "Copify",
+    kind: "Web-Based File & Text Transfer Platform",
+    period: "Feb – Jul 2026",
+    summary:
+      "A cloud-synchronized file and text clipboard transfer application engineered for fast, frictionless cross-device sharing.",
+    tags: ["Next.js", "Supabase", "WebRTC", "Render"],
+    details: [
+      "Developed a responsive text transfer web application using Next.js and React",
+      "Integrated Supabase for backend services and data management",
+      "Implemented file transfer workflows using Next.js API routes",
+      "Configured application deployment on Render with environment-based setup",
+    ],
+    links: [
+      { label: "Live", href: "https://copify.sylk.monster" },
+      { label: "GitHub", href: "https://github.com/entr0py-y/copify" },
+    ],
+  },
+];
 
 export default function ProjectsPage() {
   return (
-    <PageShell>
-      <div className="fade-in fade-in-delay-2" style={{ fontFamily: "var(--font-body)" }}>
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-[32px] font-semibold text-[var(--color-on-background)] mb-2">
-            Projects
-          </h1>
-          <p className="text-[14px] leading-relaxed text-[var(--color-outline)] font-medium">
-            Things I&apos;ve built and actually care about.
-          </p>
+    <PageShell
+      page="/projects"
+      aside={
+        <div className="text-right max-[768px]:text-left">
+          <div className="display text-[64px] leading-none">
+            {String(projects.length).padStart(2, "0")}
+          </div>
+          <div className="eyebrow mt-1">built &amp; shipped</div>
         </div>
-
-        <div className="flex flex-col gap-12">
-          {/* PROJECT 1: Vision-Aid */}
-          <section>
-            <div className="flex items-center justify-between flex-wrap gap-2 mb-1">
-              <h2 className="text-[20px] font-bold text-[var(--color-on-background)] m-0">
-                Vision-Aid
-              </h2>
-              <a
-                href="https://github.com/entr0py-y/VisionAI"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[12px] text-[var(--color-highlight)] hover:underline flex items-center gap-1 font-medium"
-              >
-                GitHub Repo ↗
-              </a>
-            </div>
-            <div className="text-[13px] text-[var(--color-outline)] font-medium mb-2">
-              Assistive System for Visually Impaired · Feb 2026 – Jul 2026
-            </div>
-            <p className="text-[14px] leading-[1.6] text-[var(--color-on-background)] mb-3">
-              An assistive IoT solution combining wearable ESP32 microcontrollers with real-time computer vision to empower visually impaired individuals.
-            </p>
-            <ul className="flex flex-col gap-1.5 list-none p-0 m-0">
-              {[
-                "Developed an Android assistive app integrating ESP32-based hardware and real-time sensor data",
-                "Integrated YOLO-based detection and SOS emergency alert system",
-                "Built Wi-Fi communication pipeline connecting embedded hardware with backend APIs",
-                "Implemented voice feedback and emergency assistance features for accessibility"
-              ].map((detail, idx) => (
-                <li key={idx} className="text-[13px] text-[var(--color-outline)] flex gap-3 items-start leading-relaxed">
-                  <span className="text-[var(--color-highlight)] mt-[6px] text-[8px] flex-shrink-0">●</span>
-                  <span>{detail}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          {/* PROJECT 2: Encrypt-Plus */}
-          <section>
-            <div className="flex items-center justify-between flex-wrap gap-2 mb-1">
-              <h2 className="text-[20px] font-bold text-[var(--color-on-background)] m-0">
-                Encrypt-Plus
-              </h2>
-              <a
-                href="https://github.com/entr0py-y/EncryptPlus"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[12px] text-[var(--color-highlight)] hover:underline flex items-center gap-1 font-medium"
-              >
-                GitHub Repo ↗
-              </a>
-            </div>
-            <div className="text-[13px] text-[var(--color-outline)] font-medium mb-2">
-              Cryptographic Security & Quantum Readiness Analyzer · Feb 2026 – Apr 2026
-            </div>
-            <p className="text-[14px] leading-[1.6] text-[var(--color-on-background)] mb-3">
-              A developer security analysis tool designed to audit repositories and evaluate cryptographic algorithms for post-quantum vulnerability.
-            </p>
-            <ul className="flex flex-col gap-1.5 list-none p-0 m-0">
-              {[
-                "Developed a cryptographic security analyzer for repositories and codebases",
-                "Implemented quantum-readiness assessment for cryptographic algorithms",
-                "Generated reports to track cryptographic security findings",
-                "Automated vulnerability detection and security risk analysis"
-              ].map((detail, idx) => (
-                <li key={idx} className="text-[13px] text-[var(--color-outline)] flex gap-3 items-start leading-relaxed">
-                  <span className="text-[var(--color-highlight)] mt-[6px] text-[8px] flex-shrink-0">●</span>
-                  <span>{detail}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          {/* PROJECT 3: Copify */}
-          <section>
-            <div className="flex items-center justify-between flex-wrap gap-2 mb-1">
-              <h2 className="text-[20px] font-bold text-[var(--color-on-background)] m-0">
-                Copify
-              </h2>
-              <div className="flex items-center gap-4">
-                <a
-                  href="https://copify.sylk.monster"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[12px] text-[var(--color-highlight)] hover:underline flex items-center gap-1 font-medium"
-                >
-                  Live ↗
-                </a>
-                <a
-                  href="https://github.com/entr0py-y/copify"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[12px] text-[var(--color-highlight)] hover:underline flex items-center gap-1 font-medium"
-                >
-                  GitHub Repo ↗
-                </a>
+      }
+    >
+      <div>
+        {projects.map((p, i) => (
+          <article key={p.name} className="project">
+            <span className="p-num">{String(i + 1).padStart(2, "0")}</span>
+            <div className="min-w-0">
+              <div className="flex items-start justify-between gap-4 flex-wrap mb-3">
+                <h2 className="p-title m-0 font-normal">{p.name}</h2>
+                <div className="flex items-center gap-2 pt-2">
+                  {p.links.map((l) => (
+                    <a
+                      key={l.label}
+                      href={l.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={l.label === "Live" ? "btn-ink h-[32px] px-3.5 text-[12px]" : "btn-line h-[32px] px-3.5 text-[12px]"}
+                    >
+                      {l.label} ↗
+                    </a>
+                  ))}
+                </div>
               </div>
-            </div>
-            <div className="text-[13px] text-[var(--color-outline)] font-medium mb-2">
-              Web-Based File & Text Transfer Platform · Feb 2026 – Jul 2026
-            </div>
-            <p className="text-[14px] leading-[1.6] text-[var(--color-on-background)] mb-3">
-              A cloud-synchronized file and text clipboard transfer application engineered for fast, frictionless cross-device sharing.
-            </p>
-            <ul className="flex flex-col gap-1.5 list-none p-0 m-0">
-              {[
-                "Developed a responsive text transfer web application using Next.js and React",
-                "Integrated Supabase for backend services and data management",
-                "Implemented file transfer workflows using Next.js API routes",
-                "Configured application deployment on Render with environment-based setup"
-              ].map((detail, idx) => (
-                <li key={idx} className="text-[13px] text-[var(--color-outline)] flex gap-3 items-start leading-relaxed">
-                  <span className="text-[var(--color-highlight)] mt-[6px] text-[8px] flex-shrink-0">●</span>
-                  <span>{detail}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
 
-        <p className="text-[12px] text-[var(--color-outline)] mt-16 italic">
-          more in the works.
-        </p>
+              <div className="flex items-center gap-3 flex-wrap mb-3 text-[12.5px] font-semibold text-[var(--color-outline)]">
+                <span>{p.kind}</span>
+                <span className="opacity-40">/</span>
+                <span className="mono text-[11px]">{p.period}</span>
+              </div>
+
+              <p className="text-[15px] leading-[1.65] text-[var(--color-on-background)] m-0 mb-4 max-w-[560px]">{p.summary}</p>
+
+              <div className="flex flex-wrap gap-1.5 mb-4">
+                {p.tags.map((t) => (
+                  <span key={t} className="chip h-[24px] text-[11px] px-2.5">
+                    {t}
+                  </span>
+                ))}
+              </div>
+
+              <details>
+                <summary className="inline-flex items-center gap-2 text-[12.5px] font-bold text-[var(--color-highlight)]">
+                  <span className="plus mono text-[14px] leading-none">+</span> what I did
+                </summary>
+                <ul className="flex flex-col gap-2 list-none p-0 m-0 mt-3">
+                  {p.details.map((d) => (
+                    <li key={d} className="text-[13.5px] text-[var(--color-outline)] flex gap-3 items-start leading-relaxed">
+                      <span className="mono text-[var(--color-highlight)] text-[11px] mt-[3px]">→</span>
+                      <span>{d}</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </div>
+          </article>
+        ))}
       </div>
+
+      <p className="display italic text-[28px] text-[var(--color-outline)] mt-12 mb-0">
+        more in the works<span className="text-[var(--color-highlight)]">…</span>
+      </p>
     </PageShell>
   );
 }

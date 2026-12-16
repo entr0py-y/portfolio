@@ -34,7 +34,7 @@ export default function TopNav() {
           <div key="subpage-nav" className="flex gap-4 items-center">
             <TransitionLink
               href="/"
-              className="flex items-center justify-center bg-transparent cursor-pointer text-[var(--color-on-background)] no-underline transition-opacity duration-200 hover:opacity-60"
+              className="flex items-center justify-center bg-transparent cursor-pointer text-[var(--color-on-background)] no-underline transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-60"
               aria-label="Back to home"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" className="w-[17px] h-[17px]">
@@ -54,7 +54,7 @@ export default function TopNav() {
 
               <TransitionLink
                 href="/projects"
-                className={`flex items-center justify-center w-[17px] h-[17px] bg-transparent cursor-pointer text-[var(--color-on-background)] no-underline transition-opacity duration-200 ${
+                className={`flex items-center justify-center w-[17px] h-[17px] bg-transparent cursor-pointer text-[var(--color-on-background)] no-underline transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   hovered === "project" ? "opacity-60" : "hover:opacity-60"
                 }`}
                 aria-label="Projects"
@@ -69,7 +69,7 @@ export default function TopNav() {
 
               <TransitionLink
                 href="/work"
-                className={`flex items-center justify-center w-[17px] h-[17px] bg-transparent cursor-pointer text-[var(--color-on-background)] no-underline transition-opacity duration-200 ${
+                className={`flex items-center justify-center w-[17px] h-[17px] bg-transparent cursor-pointer text-[var(--color-on-background)] no-underline transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   hovered === "work" ? "opacity-60" : "hover:opacity-60"
                 }`}
                 aria-label="Work"
@@ -103,7 +103,7 @@ export default function TopNav() {
                   stroke="currentColor"
                   strokeWidth="1.2"
                   strokeLinecap="round"
-                  className={`transition-colors duration-200 ${
+                  className={`transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     hovered === "project"
                       ? "text-[var(--color-on-background)]"
                       : "text-[var(--color-outline)]"
@@ -116,7 +116,7 @@ export default function TopNav() {
                   strokeWidth="1.2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className={`transition-colors duration-200 ${
+                  className={`transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     hovered === "work"
                       ? "text-[var(--color-on-background)]"
                       : "text-[var(--color-outline)]"
@@ -131,7 +131,7 @@ export default function TopNav() {
               >
                 <TransitionLink
                   href="/projects"
-                  className={`text-[10.5px] font-medium tracking-wide lowercase no-underline select-none transition-colors duration-200 leading-none ${
+                  className={`text-[10.5px] font-medium tracking-wide lowercase no-underline select-none transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] leading-none ${
                     hovered === "project"
                       ? "text-[var(--color-on-background)]"
                       : "text-[var(--color-outline)] hover:text-[var(--color-on-background)]"
@@ -155,7 +155,7 @@ export default function TopNav() {
               >
                 <TransitionLink
                   href="/work"
-                  className={`text-[10.5px] font-medium tracking-wide lowercase no-underline select-none transition-colors duration-200 leading-none ${
+                  className={`text-[10.5px] font-medium tracking-wide lowercase no-underline select-none transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] leading-none ${
                     hovered === "work"
                       ? "text-[var(--color-on-background)]"
                       : "text-[var(--color-outline)] hover:text-[var(--color-on-background)]"

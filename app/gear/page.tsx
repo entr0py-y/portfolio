@@ -4,7 +4,7 @@ import { pcSpecs, gearCategories } from "@/lib/content";
 
 export default function GearPage() {
   return (
-    <PageShell>
+    <PageShell page="/gear">
       <div className="fade-in fade-in-delay-2" style={{ fontFamily: "var(--font-body)" }}>
 
         {/* Main Workstation */}
@@ -19,7 +19,7 @@ export default function GearPage() {
           </div>
 
           {/* Setup Photo */}
-          <div className="relative w-full aspect-[16/9.5] rounded-xl overflow-hidden border-[1.5px] border-[var(--color-on-background)] mb-3.5 shadow-md bg-[#0a0a0a]">
+          <div className="relative w-full aspect-[4096/1864] rounded-xl overflow-hidden border-[1.5px] border-[var(--color-on-background)] mb-3.5 shadow-md bg-[#0a0a0a]">
             <Image
               src="/gear/setup.jpg"
               alt="Pushkar's PC Setup and Battlestation"
@@ -72,13 +72,19 @@ export default function GearPage() {
                   >
                     {/* Product Image */}
                     <div className="w-full aspect-[4/3] bg-[#1a1a1a] flex items-center justify-center p-2.5 max-[500px]:p-1.5">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        loading="eager"
-                        className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
-                      />
+                      {item.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          loading="eager"
+                          className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <span className="font-mono text-[11px] text-[#fdfdfb]/60 text-center leading-tight transition-transform duration-300 group-hover:scale-105">
+                          {item.name}
+                        </span>
+                      )}
                     </div>
                     {/* Info */}
                     <div className="p-2.5 max-[500px]:p-1.5 flex flex-col gap-0.5">

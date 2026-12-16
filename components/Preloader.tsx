@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { gearCategories, sketches } from "@/lib/content";
-import { whenIdle } from "@/lib/idle";
 import { loadSteamData } from "@/lib/steam-cache";
 
 const ROUTES = ["/", "/projects", "/work", "/sketch", "/play", "/gear", "/listen"];
@@ -25,12 +24,31 @@ const STATIC_IMAGES = [
 const held: HTMLImageElement[] = [];
 let started = false;
 
+const seen = new Set<string>();
+
 function preloadImage(src: string) {
+  if (!src || seen.has(src)) return;
+  seen.add(src);
   const img = new Image();
   img.decoding = "async";
-  img.fetchPriority = "low";
   img.src = src;
+  // Decode now too, so a page shows its pictures instantly instead of painting them in.
+  img.decode().catch(() => {});
   held.push(img);
+}
+
+/** Runs once the first page has finished loading (right away if it already has). */
+function afterFirstLoad(cb: () => void): () => void {
+  let cancelled = false;
+  const fire = () => {
+    if (!cancelled) setTimeout(cb, 0);
+  };
+  if (document.readyState === "complete") fire();
+  else window.addEventListener("load", fire, { once: true });
+  return () => {
+    cancelled = true;
+    window.removeEventListener("load", fire);
+  };
 }
 
 /**
@@ -43,7 +61,7 @@ export default function Preloader() {
 
   useEffect(() => {
     if (started) return;
-    return whenIdle(() => {
+    return afterFirstLoad(() => {
       if (started) return;
       started = true;
 
@@ -64,7 +82,7 @@ export default function Preloader() {
           recentlyPlayed?: { imageUrl?: string }[];
           library?: { imageUrl?: string }[];
         };
-        [...(d.recentlyPlayed ?? []).slice(0, 3), ...(d.library ?? []).slice(0, 10)]
+        (d.recentlyPlayed ?? [])
           .map((g) => g.imageUrl)
           .filter((u): u is string => !!u)
           .forEach(preloadImage);

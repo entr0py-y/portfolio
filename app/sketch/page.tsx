@@ -1,21 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import PageShell from "@/components/PageShell";
-import { stopSwarm } from "@/components/swarm-rebuild";
 import { sketches } from "@/lib/content";
 
 export default function SketchingPage() {
   const [selectedSketch, setSelectedSketch] = useState<number | null>(null);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
   const openSketch = (i: number) => {
     setSelectedSketch(i);
-    stopSwarm(true);
   };
 
   // Close lightbox on Escape key
@@ -23,17 +16,16 @@ export default function SketchingPage() {
     if (selectedSketch === null) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSelectedSketch(null);
+      if (e.key === "ArrowRight") setSelectedSketch((i) => (i === null ? i : (i + 1) % sketches.length));
+      if (e.key === "ArrowLeft") setSelectedSketch((i) => (i === null ? i : (i - 1 + sketches.length) % sketches.length));
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selectedSketch]);
 
   return (
-    <PageShell maxWidth="max-w-[1200px]">
+    <PageShell page="/sketch" maxWidth="max-w-[1200px]">
       <div className="fade-in fade-in-delay-2" style={{ fontFamily: "var(--font-body)" }}>
-        <p className="text-[13px] leading-[1.6] font-medium text-[var(--color-on-background)] mb-8">
-          Random ideas, rough thoughts, unfinished things.
-        </p>
 
         {/* Pinterest-style Masonry Grid */}
         <div className="columns-2 sm:columns-3 md:columns-4 gap-3.5 sm:gap-4 mb-12">
@@ -75,38 +67,95 @@ export default function SketchingPage() {
         </p>
       </div>
 
-      {/* Maximized View Overlay */}
-      {selectedSketch !== null && (
-        <div
-          className="fixed inset-0 z-[2147483648] bg-[var(--color-background)]/90 backdrop-blur-md flex flex-col items-center justify-center p-6 sm:p-10 sketch-lightbox cursor-zoom-out"
-          style={{ fontFamily: "var(--font-body)" }}
-          onClick={() => setSelectedSketch(null)}
-        >
-          {/* Back Button */}
-          <button
-            onClick={() => setSelectedSketch(null)}
-            className="absolute top-6 right-6 sm:top-10 sm:right-10 flex items-center justify-center bg-transparent cursor-pointer text-[var(--color-on-background)] transition-opacity duration-200 hover:opacity-60 z-[2147483649]"
-            aria-label="Back to sketches"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" className="w-[18px] h-[18px]">
-              <path d="M19 12H5" />
-              <polyline points="12 19 5 12 12 5" />
-            </svg>
-          </button>
-
-          <div
-            className="relative flex items-center justify-center cursor-default"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={sketches[selectedSketch].src}
-              alt={`Sketch ${selectedSketch + 1}`}
-              className="max-w-[92vw] max-h-[85vh] rounded-2xl border border-[var(--color-outline)]/20 shadow-2xl bg-[var(--color-surface)] object-contain"
-            />
-          </div>
-        </div>
-      )}
+      {selectedSketch !== null &&
+        createPortal(
+          <Lightbox
+            index={selectedSketch}
+            onClose={() => setSelectedSketch(null)}
+            onStep={(d) => setSelectedSketch((i) => (i === null ? i : (i + d + sketches.length) % sketches.length))}
+          />,
+          document.body
+        )}
     </PageShell>
+  );
+}
+
+function Lightbox({ index, onClose, onStep }: { index: number; onClose: () => void; onStep: (d: number) => void }) {
+  const touch = useRef<{ x: number; y: number } | null>(null);
+
+  // Lock the page behind while open; pad for the scrollbar so nothing shifts.
+  useEffect(() => {
+    const { body, documentElement: html } = document;
+    const gap = window.innerWidth - html.clientWidth;
+    const prev = { overflow: body.style.overflow, pad: body.style.paddingRight, html: html.style.overflow };
+    body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
+    if (gap > 0) body.style.paddingRight = `${gap}px`;
+    return () => {
+      body.style.overflow = prev.overflow;
+      body.style.paddingRight = prev.pad;
+      html.style.overflow = prev.html;
+    };
+  }, []);
+
+  const sketch = sketches[index];
+
+  return (
+    <div
+      className="sketch-lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Sketch ${index + 1} of ${sketches.length}`}
+      onClick={onClose}
+      onTouchStart={(e) => {
+        const t = e.touches[0];
+        touch.current = { x: t.clientX, y: t.clientY };
+      }}
+      onTouchEnd={(e) => {
+        const start = touch.current;
+        touch.current = null;
+        if (!start) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - start.x;
+        const dy = t.clientY - start.y;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) onStep(dx < 0 ? 1 : -1);
+        else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.4) onClose();
+      }}
+    >
+      <button type="button" className="lb-close" onClick={onClose} aria-label="Back to sketches">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" className="w-[18px] h-[18px]">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div className="lb-stage" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="lb-btn max-[640px]:hidden" aria-label="Previous sketch" onClick={() => onStep(-1)}>
+          ←
+        </button>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          key={index}
+          src={sketch.src}
+          alt={`Sketch ${index + 1}`}
+          width={sketch.width}
+          height={sketch.height}
+          draggable={false}
+          className="lb-img"
+        />
+        <button type="button" className="lb-btn max-[640px]:hidden" aria-label="Next sketch" onClick={() => onStep(1)}>
+          →
+        </button>
+      </div>
+
+      <div className="lb-meta mono" onClick={(e) => e.stopPropagation()}>
+        <span>
+          {String(index + 1).padStart(2, "0")} / {String(sketches.length).padStart(2, "0")}
+        </span>
+        <span className="max-[640px]:hidden">
+          <span className="kbd">←</span> <span className="kbd">→</span> browse · <span className="kbd">esc</span> close
+        </span>
+        <span className="hidden max-[640px]:inline">swipe to browse</span>
+      </div>
+    </div>
   );
 }

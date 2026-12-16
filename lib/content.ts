@@ -122,6 +122,13 @@ export const gearCategories: GearCategory[] = [
         image: "/gear/oneplus-nord5.png",
         url: "https://www.oneplus.in/nord-5",
       },
+      {
+        name: "iPhone SE 2016",
+        detail: "Secondary phone · music player",
+        // Image: Apple product renders (support.apple.com), space grey back + front
+        image: "/gear/iphone-se-2016.png",
+        url: "https://www.amazon.in/s?k=iPhone+SE+2016",
+      },
     ],
   },
   {

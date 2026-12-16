@@ -109,19 +109,16 @@ export default function PlayingPage() {
   const hasMore = displayData.library.length > 10;
 
   return (
-    <PageShell>
+    <PageShell page="/play">
       <div className="fade-in fade-in-delay-2" style={{ fontFamily: "var(--font-body)" }}>
         {/* Description & Minimal Stats */}
         <div className="flex flex-col gap-3 mb-7">
-          <p className="text-[13px] leading-[1.6] font-medium text-[var(--color-on-background)] m-0">
-            Big fan of story-driven games and JRPGs.
-          </p>
 
           <div className="flex flex-wrap items-center gap-2">
             {loading ? (
               <>
-                <div className="skeleton w-[95px] h-[26px] rounded-full" />
-                <div className="skeleton w-[130px] h-[26px] rounded-full" />
+                <div className="skeleton w-[95px] h-[27.25px] rounded-full" />
+                <div className="skeleton w-[130px] h-[27.25px] rounded-full" />
               </>
             ) : (
               <>
@@ -161,8 +158,9 @@ export default function PlayingPage() {
           <div className="flex flex-col gap-2">
             {loading ? (
               <>
-                <div className="skeleton h-[48px] w-full rounded-xl" />
-                <div className="skeleton h-[48px] w-full rounded-xl" />
+                <div className="skeleton h-[60px] w-full rounded-xl" />
+                <div className="skeleton h-[60px] w-full rounded-xl" />
+                <div className="skeleton h-[60px] w-full rounded-xl" />
               </>
             ) : recentGames.length === 0 ? (
               <p className="text-[12px] text-[var(--color-outline)]">No recent games logged.</p>
@@ -212,8 +210,8 @@ export default function PlayingPage() {
 
           <div className="grid grid-cols-2 gap-2 max-[640px]:grid-cols-1">
             {loading ? (
-              Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="skeleton h-[34px] w-full rounded-lg" />
+              Array.from({ length: 10 }).map((_, i) => (
+                <div key={i} className="skeleton h-[31.3px] w-full rounded-lg" />
               ))
             ) : (
               visibleLibrary.map((game, idx) => (
@@ -233,6 +231,7 @@ export default function PlayingPage() {
             )}
           </div>
 
+          {loading && <div className="mt-3 h-[26.5px]" aria-hidden />}
           {!loading && hasMore && (
             <div className="mt-3 flex justify-center">
               <button

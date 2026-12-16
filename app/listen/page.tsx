@@ -3,11 +3,8 @@ import { MUSIC_EMBED_HEIGHT, MUSIC_EMBED_SLOT_ID } from "@/lib/music-embed";
 
 export default function ListeningPage() {
   return (
-    <PageShell>
+    <PageShell page="/listen">
       <div className="fade-in fade-in-delay-2" style={{ fontFamily: "var(--font-body)" }}>
-        <p className="text-[13px] leading-[1.6] font-medium text-[var(--color-on-background)] mb-8">
-          Usually looping the same few tracks.
-        </p>
 
         <div
           className="rounded-2xl bg-[var(--color-surface)] border-[1.5px] border-[var(--color-on-background)] p-3 backdrop-blur-sm smooth-card"
