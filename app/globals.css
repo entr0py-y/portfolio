@@ -335,6 +335,91 @@ a, button {
   to { clip-path: circle(var(--vt-r, 150%) at var(--vt-x) var(--vt-y)); }
 }
 
+/* Opening screen: loading bar, then moonshine / sunlight (components/ThemeGate.tsx).
+   Only visible while <html> has .gate, which the head script sets on a fresh
+   visit to the home page. */
+#theme-gate {
+  display: none;
+}
+html.gate {
+  overflow: hidden;
+}
+html.gate #theme-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-background);
+  font-family: var(--font-body);
+}
+#theme-gate .tg-bar {
+  position: relative;
+  width: 200px;
+  max-width: 80vw;
+  height: 1px;
+  overflow: hidden;
+  background: var(--color-outline-variant, #c4c7c7);
+}
+#theme-gate .tg-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--color-on-background);
+  transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+#theme-gate .tg-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: tg-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes tg-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+#theme-gate .tg-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#theme-gate .tg-opt {
+  padding: 8px 4px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--color-outline);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+#theme-gate .tg-opt:hover,
+#theme-gate .tg-opt:focus-visible {
+  color: var(--color-on-background);
+  outline: none;
+}
+#theme-gate .tg-sep {
+  font-size: 11px;
+  color: var(--color-outline-variant, #a3a3a3);
+}
+#theme-gate .tg-hint {
+  margin: 0;
+  font-size: 11px;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  color: var(--color-outline);
+  opacity: 0.8;
+}
+
 /* The circle's edge: a thin ring drawn on its own layer above the page, growing
    on the same curve and duration so it stays glued to the reveal. Black in light
    mode, off-white in dark (the theme being revealed). */

@@ -6,6 +6,7 @@ import BackgroundCharacter from "@/components/BackgroundCharacter";
 import Preloader from "@/components/Preloader";
 import PersistentMusicEmbed from "@/components/PersistentMusicEmbed";
 import CommandPalette from "@/components/CommandPalette";
+import ThemeGate from "@/components/ThemeGate";
 import "./globals.css";
 
 const epilogue = Epilogue({
@@ -68,14 +69,19 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
     >
       <head>
-        {/* Apply the saved theme before first paint so dark mode never flashes light. */}
+        {/* Before first paint: apply the saved theme (no light flash in dark mode), and
+            on a fresh visit to the home page show the moonshine / sunlight opener. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark-mode')}catch(e){}`,
+            __html: `(function(){var h=document.documentElement;try{if(localStorage.getItem('theme')==='dark')h.classList.add('dark-mode')}catch(e){}if(location.pathname==='/')h.classList.add('gate')})()`,
           }}
         />
+        <noscript>
+          <style>{`#theme-gate{display:none!important}html.gate{overflow:auto!important}`}</style>
+        </noscript>
       </head>
       <body>
+        <ThemeGate />
         <RouteTransitionListener />
         <Preloader />
         <BackgroundCharacter />
