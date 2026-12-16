@@ -9,7 +9,7 @@ import { runCircleTransition } from "@/lib/circleTransition";
  * circle growing from where the visitor tapped.
  *
  * It is shown only when the inline script in the layout put `gate` on <html>
- * (fresh load of "/"), so it is in the first paint and the page never flashes.
+ * (load of "/" with no pick yet this session), so it is in the first paint and the page never flashes.
  */
 
 type Phase = "loading" | "choose" | "done";
@@ -88,6 +88,8 @@ export default function ThemeGate() {
         html.classList.toggle("dark-mode", dark);
         try {
           localStorage.setItem("theme", dark ? "dark" : "light");
+          // Once per session: reloads and later visits in this tab skip the opener.
+          sessionStorage.setItem("theme-picked", "1");
         } catch {
           // private mode: the choice just won't be remembered
         }

@@ -70,10 +70,10 @@ export default function RootLayout({
     >
       <head>
         {/* Before first paint: apply the saved theme (no light flash in dark mode), and
-            on a fresh visit to the home page show the moonshine / sunlight opener. */}
+            on the first home page visit of a session show the moonshine / sunlight opener. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){var h=document.documentElement;try{if(localStorage.getItem('theme')==='dark')h.classList.add('dark-mode')}catch(e){}if(location.pathname==='/')h.classList.add('gate')})()`,
+            __html: `(function(){var h=document.documentElement;try{if(localStorage.getItem('theme')==='dark')h.classList.add('dark-mode')}catch(e){}try{if(location.pathname==='/'&&!sessionStorage.getItem('theme-picked'))h.classList.add('gate')}catch(e){}})()`,
           }}
         />
         <noscript>
