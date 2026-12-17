@@ -446,13 +446,6 @@ html.gate #theme-gate {
 html.dark-mode::view-transition-new(vt-ring) {
   --ring-c: #fdfdfb;
 }
-/* Phones: the circle (and its ring) grow at a constant, linear speed. */
-@media (max-width: 768px) {
-  ::view-transition-new(root),
-  ::view-transition-new(vt-ring) {
-    animation-timing-function: linear;
-  }
-}
 @keyframes vt-ring {
   from { --vt-ring-r: 0px; }
   to { --vt-ring-r: var(--vt-r, 150vmax); }
