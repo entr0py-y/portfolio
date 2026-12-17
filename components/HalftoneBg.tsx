@@ -56,6 +56,8 @@ function draw(canvas: HTMLCanvasElement) {
   ctx.clearRect(0, 0, w, h);
   const maxSize = SPACING - 3; // leave at least a 3px gutter at full size
   const paths = LEVELS.map(() => new Path2D());
+  // Rounded corners need Safari 16+; older iPhones get plain squares.
+  const rounded = typeof Path2D.prototype.roundRect === "function";
 
   for (let j = 0, y = SPACING / 2; y < h + SPACING; j++, y += SPACING) {
     for (let i = 0, x = SPACING / 2; x < w + SPACING; i++, x += SPACING) {
@@ -66,7 +68,8 @@ function draw(canvas: HTMLCanvasElement) {
       const top = Math.round(y - size / 2);
       const level = Math.floor(rand(i, j) * LEVELS.length);
       if (level === 0) continue;
-      paths[level].roundRect(left, top, size, size, Math.max(0.5, size * 0.28));
+      if (rounded) paths[level].roundRect(left, top, size, size, Math.max(0.5, size * 0.28));
+      else paths[level].rect(left, top, size, size);
     }
   }
   ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--color-highlight").trim() || "#aa8970";

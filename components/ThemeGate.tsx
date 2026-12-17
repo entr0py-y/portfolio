@@ -39,6 +39,11 @@ export default function ThemeGate() {
   const [progress, setProgress] = useState(0);
   const picked = useRef(false);
 
+  // Tells the layout's fallback the opener is working (if the app never starts, it drops the opener).
+  useEffect(() => {
+    (window as unknown as { __gateLive?: boolean }).__gateLive = true;
+  }, []);
+
   useEffect(() => {
     const html = document.documentElement;
     // Not a fresh home visit: CSS already hides the gate; nothing to run.

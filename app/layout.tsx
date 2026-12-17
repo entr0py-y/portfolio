@@ -74,7 +74,7 @@ export default function RootLayout({
             on the first home page visit of a session show the moonshine / sunlight opener. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){var h=document.documentElement;try{if(localStorage.getItem('theme')==='dark')h.classList.add('dark-mode')}catch(e){}try{if(location.pathname==='/'&&!sessionStorage.getItem('theme-picked'))h.classList.add('gate')}catch(e){}})()`,
+            __html: `(function(){var h=document.documentElement;try{if(localStorage.getItem('theme')==='dark')h.classList.add('dark-mode')}catch(e){}try{if(location.pathname==='/'&&!sessionStorage.getItem('theme-picked')){h.classList.add('gate');window.addEventListener('load',function(){setTimeout(function(){if(!window.__gateLive)h.classList.remove('gate')},3000)})}}catch(e){}})()`,
           }}
         />
         <noscript>
