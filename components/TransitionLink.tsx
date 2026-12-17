@@ -54,9 +54,7 @@ export function waitForPageReady(capMs = 1500): Promise<void> {
         })
     );
   // setTimeout, not requestAnimationFrame: rAF is paused while a view transition runs.
-  // Everything already loaded (the usual case, thanks to the preloader): go next tick.
-  const settle = images.length ? 40 : 0;
-  const settled = Promise.all([fonts, ...images]).then(() => new Promise<void>((r) => setTimeout(r, settle)));
+  const settled = Promise.all([fonts, ...images]).then(() => undefined);
   const cap = new Promise<void>((r) => setTimeout(r, capMs));
   return Promise.race([settled, cap]);
 }
@@ -69,7 +67,7 @@ export function RouteTransitionListener() {
   const pathname = usePathname();
   useEffect(() => {
     let cancelled = false;
-    waitForPageReady().then(() => {
+    waitForPageReady(600).then(() => {
       if (!cancelled) finishPending();
     });
     return () => {

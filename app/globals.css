@@ -318,21 +318,77 @@ a, button {
 }
 
 /* One circle reveal for navigation and the theme toggle (lib/circleTransition.ts).
-   The old page stays put; the new one grows from the tap point on iOS's
-   ease-out curve, sized to exactly cover the farthest corner. */
+   Laptops and desktops get a pixel circle: each frame the script clips the new page to a disc of square cells (--vt-clip) and
+   the old page to everything outside a disc one cell larger (--vt-old-clip). In the
+   one-cell gap between them the tan background below shows through: the border,
+   the colour of "sylk" in the logo. The theme toggle leaves no gap, so no border.
+   The invisible hold animation keeps the transition alive for its full length. */
+::view-transition-image-pair(root) {
+  background: #aa8970;
+}
 ::view-transition-old(root) {
-  animation: none;
+  animation: vt-hold 2000ms linear both;
+  clip-path: var(--vt-old-clip, none);
   z-index: 1;
   mix-blend-mode: normal;
 }
 ::view-transition-new(root) {
-  animation: vt-circle 2000ms ease both;
+  animation: vt-hold 2000ms linear both;
+  clip-path: var(--vt-clip, inset(100%));
   z-index: 2;
   mix-blend-mode: normal;
+}
+@keyframes vt-hold {
+  from { opacity: 1; }
+  to { opacity: 1; }
+}
+
+/* Phones (html.vt-smooth, set by lib/circleTransition.ts): the original smooth
+   circle, growing from the tap point on the ease curve, sized to cover the farthest
+   corner, with a thin ring on its edge on page changes. */
+html.vt-smooth::view-transition-image-pair(root) {
+  background: none;
+}
+html.vt-smooth::view-transition-old(root) {
+  animation: none;
+  clip-path: none;
+}
+html.vt-smooth::view-transition-new(root) {
+  animation: vt-circle 2000ms ease both;
 }
 @keyframes vt-circle {
   from { clip-path: circle(0px at var(--vt-x) var(--vt-y)); }
   to { clip-path: circle(var(--vt-r, 150%) at var(--vt-x) var(--vt-y)); }
+}
+/* The ring: drawn on its own layer above the page, growing on the same curve and
+   duration so it stays glued to the reveal. Black in light mode, off-white in dark
+   (the theme being revealed). */
+@property --vt-ring-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+::view-transition-group(vt-ring) {
+  animation: none;
+  z-index: 3;
+}
+::view-transition-new(vt-ring) {
+  --ring-c: #121212;
+  background: radial-gradient(
+    circle at var(--vt-x) var(--vt-ry),
+    transparent calc(var(--vt-ring-r) - 1.75px),
+    var(--ring-c) calc(var(--vt-ring-r) - 1px),
+    var(--ring-c) calc(var(--vt-ring-r) + 1px),
+    transparent calc(var(--vt-ring-r) + 1.75px)
+  );
+  animation: vt-ring 2000ms ease both;
+}
+html.dark-mode::view-transition-new(vt-ring) {
+  --ring-c: #fdfdfb;
+}
+@keyframes vt-ring {
+  from { --vt-ring-r: 0px; }
+  to { --vt-ring-r: var(--vt-r, 150vmax); }
 }
 
 /* Halftone background (components/HalftoneBg.tsx): tan squares like the GitHub
@@ -444,38 +500,6 @@ html.gate #theme-gate {
   opacity: 0.8;
 }
 
-/* The circle's edge: a thin ring drawn on its own layer above the page, growing
-   on the same curve and duration so it stays glued to the reveal. Black in light
-   mode, off-white in dark (the theme being revealed). */
-@property --vt-ring-r {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-::view-transition-group(vt-ring) {
-  animation: none;
-  z-index: 3;
-}
-::view-transition-new(vt-ring) {
-  --ring-c: #121212;
-  background: radial-gradient(
-    circle at var(--vt-x) var(--vt-ry),
-    transparent calc(var(--vt-ring-r) - 1.75px),
-    var(--ring-c) calc(var(--vt-ring-r) - 1px),
-    var(--ring-c) calc(var(--vt-ring-r) + 1px),
-    transparent calc(var(--vt-ring-r) + 1.75px)
-  );
-  animation: vt-ring 2000ms ease both;
-}
-html.dark-mode::view-transition-new(vt-ring) {
-  --ring-c: #fdfdfb;
-}
-@keyframes vt-ring {
-  from { --vt-ring-r: 0px; }
-  to { --vt-ring-r: var(--vt-r, 150vmax); }
-}
-
-
 /* =========================================
    SMOOTH HOVER CARDS (gear, games, etc.)
    GPU-accelerated transforms only
@@ -552,6 +576,7 @@ img {
   align-items: center;
   justify-content: center;
   padding: 40px;
+  background: var(--color-background); /* Safari 15 and older */
   background: color-mix(in srgb, var(--color-background) 97%, transparent);
   font-family: var(--font-body);
   cursor: zoom-out;
@@ -1279,6 +1304,7 @@ html.dark-mode .tile { outline: 1px solid rgba(253, 253, 251, 0.09); outline-off
   position: fixed;
   inset: 0;
   z-index: 2147483600;
+  background: rgba(18, 18, 18, 0.4); /* Safari 15 and older */
   background: color-mix(in srgb, var(--color-background) 55%, transparent);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
