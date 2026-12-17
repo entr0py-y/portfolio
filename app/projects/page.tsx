@@ -43,16 +43,16 @@ const projects: Project[] = [
   },
   {
     name: "Copify",
-    kind: "Web-Based File & Text Transfer Platform",
+    kind: "Cross-Device File & Text Transfer",
     period: "Feb – Jul 2026",
     summary:
-      "A cloud-synchronized file and text clipboard transfer application engineered for fast, frictionless cross-device sharing.",
-    tags: ["Next.js", "Supabase", "WebRTC", "Render"],
+      "Move text, photos, videos and files between any two devices with a short code. No accounts, no app to install.",
+    tags: ["Next.js", "Supabase", "WebRTC", "E2E encryption"],
     details: [
-      "Developed a responsive text transfer web application using Next.js and React",
-      "Integrated Supabase for backend services and data management",
-      "Implemented file transfer workflows using Next.js API routes",
-      "Configured application deployment on Render with environment-based setup",
+      "Send text or up to 10 photos, videos or files (200 MB) with a one-time code, QR code or link that expires in 1 minute to 1 hour",
+      "Optional end-to-end encryption in the browser; the key travels only in the link, so the server can never read it",
+      "Wi-Fi Bridge: a direct WebRTC connection between devices on the same network, so files never pass through a server",
+      "Large files upload in parallel parts; codes grow longer under load, and it installs as an app that shows up in Android's share menu",
     ],
     links: [
       { label: "Live", href: "https://copify.sylk.monster" },

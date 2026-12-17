@@ -27,12 +27,25 @@ export default function BackgroundCharacter() {
 
   return (
     <div className={containerClassName} aria-hidden="true">
+      {/* Her silhouette in the page colour, so the halftone squares behind stop at her outline. */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background: "var(--color-background)",
+          WebkitMaskImage: `url(${imgSrc})`,
+          maskImage: `url(${imgSrc})`,
+          WebkitMaskSize: "100% 100%",
+          maskSize: "100% 100%",
+          WebkitMaskRepeat: "no-repeat",
+          maskRepeat: "no-repeat",
+        }}
+      />
       {/* Using img tag to match original behavior exactly */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={imgSrc}
         alt=""
-        className={imgClassName}
+        className={`relative ${imgClassName}`}
         style={{ imageRendering: "pixelated", opacity: imgOpacity }}
       />
     </div>

@@ -7,6 +7,7 @@ import Preloader from "@/components/Preloader";
 import PersistentMusicEmbed from "@/components/PersistentMusicEmbed";
 import CommandPalette from "@/components/CommandPalette";
 import ThemeGate from "@/components/ThemeGate";
+import HalftoneBg from "@/components/HalftoneBg";
 import "./globals.css";
 
 const epilogue = Epilogue({
@@ -84,6 +85,7 @@ export default function RootLayout({
         <ThemeGate />
         <RouteTransitionListener />
         <Preloader />
+        <HalftoneBg />
         <BackgroundCharacter />
         <TopNav />
         {children}

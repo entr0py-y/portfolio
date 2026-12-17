@@ -335,6 +335,30 @@ a, button {
   to { clip-path: circle(var(--vt-r, 150%) at var(--vt-x) var(--vt-y)); }
 }
 
+/* Halftone background (components/HalftoneBg.tsx): tan squares like the GitHub
+   tile, drawn once per size and theme; this sets how strong the layer is. */
+.halftone-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.22;
+}
+html.dark-mode .halftone-bg {
+  opacity: 0.12;
+}
+@media (min-width: 769px) {
+  .halftone-bg { display: none; }
+}
+@media (max-width: 768px) {
+  .halftone-bg { opacity: 0.19; }
+  html.dark-mode .halftone-bg { opacity: 0.1; }
+}
+
 /* Opening screen: loading bar, then moonshine / sunlight (components/ThemeGate.tsx).
    Only visible while <html> has .gate, which the head script sets on a fresh
    visit to the home page. */
