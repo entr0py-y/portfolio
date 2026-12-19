@@ -44,7 +44,7 @@ const caveat = Caveat({
 });
 
 const SITE_URL = "https://sylk.monster";
-const SITE_TITLE = "Pushkar Jha — Quiet Space";
+const SITE_TITLE = "Pushkar Jha · Quiet Space";
 const SITE_DESCRIPTION =
   "Pushkar Jha is a computer science student and software developer in New Delhi, building clean, scalable applications.";
 
