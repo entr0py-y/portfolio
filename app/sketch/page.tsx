@@ -28,14 +28,14 @@ export default function SketchingPage() {
       <div className="fade-in fade-in-delay-2" style={{ fontFamily: "var(--font-body)" }}>
 
         {/* Pinterest-style Masonry Grid */}
-        <div className="columns-2 sm:columns-3 md:columns-4 gap-3.5 sm:gap-4 mb-12">
+        <div className="sketch-grid columns-2 sm:columns-3 md:columns-4 gap-3.5 sm:gap-4 mb-12">
           {sketches.map((sketch, i) => (
             <div
               key={i}
-              className="break-inside-avoid mb-3.5 sm:mb-4 cursor-pointer group"
+              className="break-inside-avoid mb-3.5 sm:mb-4 cursor-pointer"
               onClick={() => openSketch(i)}
             >
-              <div className="relative rounded-2xl overflow-hidden bg-[var(--color-surface)] shadow-sm hover:shadow-md transition-all duration-300 ease-out">
+              <div className="sketch-card rounded-2xl overflow-hidden bg-[var(--color-surface)] shadow-sm">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={sketch.src}
@@ -43,12 +43,10 @@ export default function SketchingPage() {
                   width={sketch.width}
                   height={sketch.height}
                   style={{ aspectRatio: sketch.aspect }}
-                  className="w-full h-auto block object-cover rounded-2xl transition-transform duration-300 ease-out group-hover:scale-[1.025]"
+                  className="w-full h-auto block object-cover rounded-2xl"
                   decoding="async"
                   loading="eager"
                 />
-                {/* Subtle Pinterest hover overlay */}
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 dark:group-hover:bg-white/5 transition-colors duration-200 pointer-events-none rounded-2xl" />
               </div>
             </div>
           ))}

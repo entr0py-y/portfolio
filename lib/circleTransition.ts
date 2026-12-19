@@ -43,9 +43,9 @@ function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
     return by((lo + hi) / 2);
   };
 }
-// Moves from the very first frame (so the reveal answers the press at once) and
-// still settles softly. The phone reveal in globals.css uses the same curve.
-const ease = cubicBezier(0.2, 0.45, 0.3, 1);
+// CSS `ease`: a gentle start and a long, slow finish. The phone reveal in
+// globals.css uses the same curve.
+const ease = cubicBezier(0.25, 0.1, 0.25, 1);
 
 /**
  * The outline of every cell whose centre lies inside a circle of radius `r` around
