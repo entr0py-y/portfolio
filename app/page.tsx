@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
+import Image from "next/image";
 import TransitionLink from "@/components/TransitionLink";
 import CopyEmailButton from "@/components/CopyEmailButton";
 import SiteFooter from "@/components/SiteFooter";
 import SteamTile from "@/components/SteamTile";
 import { links } from "@/lib/pages";
+import { featuredProjects } from "@/lib/projects";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const ALBUM_ART =
   "https://is1-ssl.mzstatic.com/image/thumb/SG-MQ-US-001-Image000001/v4/b2/e1/7b/b2e17b53-344a-8e14-d0bc-5d8835c2c00c/image/400x400cc.jpg";
@@ -86,7 +93,7 @@ export default function Home() {
       {/* Hero */}
       <header className="relative mb-20 max-[768px]:mb-7">
         <h1 className="m-0 text-[var(--color-on-background)]">
-          <span className="block text-[26px] font-semibold tracking-[-0.01em] mb-1 pt-2 max-[768px]:text-[20px] max-[768px]:pt-0">Hi! I&apos;m</span>
+          <span className="block text-[26px] font-semibold tracking-[-0.01em] mb-1 pt-2 max-[768px]:text-[20px] max-[768px]:pt-0">Hi! I&apos;m</span>{" "}
           <span className="display block italic text-[clamp(56px,15vw,150px)] text-[var(--color-highlight)] -ml-[0.04em] min-[769px]:-mt-[0.05em] min-[769px]:leading-[0.88]">
             Pushkar
           </span>
@@ -137,6 +144,29 @@ export default function Home() {
           </a>{" "}
           on repeat while figuring things out in my head.
         </p>
+
+        <p className="eyebrow mb-2">featured project</p>
+        {featuredProjects.map((p) => {
+          const main = p.links[0];
+          return (
+            <a key={p.name} href={main.href} target="_blank" rel="noopener noreferrer" className="featured">
+              {p.image && (
+                <span className="featured-thumb">
+                  <Image src={p.image} alt={`${p.name} home screen`} width={1440} height={900} sizes="(max-width: 768px) 100vw, 300px" />
+                </span>
+              )}
+              <span className="featured-body">
+                <span className="featured-name display">{p.name}</span>
+                <span className="featured-kind">{p.kind}</span>
+                <span className="featured-summary">{p.summary}</span>
+                <span className="featured-link mono">{new URL(main.href).host} ↗</span>
+              </span>
+            </a>
+          );
+        })}
+        <TransitionLink href="/projects" className="featured-all">
+          all projects →
+        </TransitionLink>
 
         <p className="eyebrow mb-2">the rest of me</p>
         <div className="bento">
@@ -195,7 +225,7 @@ export default function Home() {
 
       {/* 02 Playlist */}
       <section className="mb-20 max-[768px]:mb-7">
-        <SectionHead num="02" title="mah plelist." jp="プレイリスト" />
+        <SectionHead num="02" title="what i'm listening to" jp="プレイリスト" />
         <div className="record-wrap relative flex items-center gap-8 max-[768px]:flex-col max-[768px]:items-start max-[768px]:gap-5">
           <TransitionLink href="/listen" className="record no-underline" aria-label="Open the player">
             <span className="disc" aria-hidden="true" />

@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
 import { MUSIC_EMBED_HEIGHT, MUSIC_EMBED_SLOT_ID } from "@/lib/music-embed";
+
+export const metadata: Metadata = { title: "Listen" };
 
 export default function ListeningPage() {
   return (

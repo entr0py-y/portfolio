@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import PageShell from "@/components/PageShell";
 import { pcSpecs, gearCategories } from "@/lib/content";
+
+export const metadata: Metadata = { title: "Gear" };
 
 export default function GearPage() {
   return (

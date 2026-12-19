@@ -1424,3 +1424,109 @@ html.dark-mode .tile { outline: 1px solid rgba(253, 253, 251, 0.09); outline-off
 .lb-btn:active { transform: scale(0.94); }
 
 }
+
+/* ── Featured project (home page, above "the rest of me") ── */
+.featured {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+  max-width: 680px;
+  color: var(--color-on-background);
+  text-decoration: none;
+}
+
+.featured-thumb {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 12px;
+  background: var(--color-paper);
+  transition: border-color 0.3s var(--ease-soft);
+}
+
+.featured-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s var(--ease-soft);
+}
+
+.featured-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.featured-name {
+  font-size: 34px;
+  line-height: 1;
+  transition: color 0.3s var(--ease-soft);
+}
+
+.featured-kind {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-outline);
+}
+
+.featured-summary {
+  font-size: 14px;
+  line-height: 1.6;
+  margin-top: 2px;
+}
+
+.featured-link {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--color-highlight);
+}
+
+.featured:hover .featured-name,
+.featured:focus-visible .featured-name {
+  color: var(--color-highlight);
+}
+
+.featured:hover .featured-thumb,
+.featured:focus-visible .featured-thumb {
+  border-color: var(--color-highlight);
+}
+
+.featured:hover .featured-thumb img {
+  transform: scale(1.02);
+}
+
+/* "all projects": plain text, no border. */
+.featured-all {
+  display: inline-block;
+  margin: 10px 0 28px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-highlight);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+.featured-all:hover,
+.featured-all:focus-visible {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .featured {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .featured-name {
+    font-size: 28px;
+  }
+  .featured-summary {
+    font-size: 13.5px;
+  }
+  .featured-all {
+    margin-bottom: 22px;
+  }
+}

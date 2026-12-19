@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
 import TransitionLink from "@/components/TransitionLink";
 import { links } from "@/lib/pages";
@@ -26,6 +27,8 @@ function Label({ children, jp }: { children: React.ReactNode; jp: string }) {
     </div>
   );
 }
+
+export const metadata: Metadata = { title: "Work" };
 
 export default function WorkPage() {
   return (

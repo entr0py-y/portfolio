@@ -43,17 +43,33 @@ const caveat = Caveat({
   display: "swap",
 });
 
+const SITE_URL = "https://sylk.monster";
+const SITE_TITLE = "Pushkar Jha — Quiet Space";
+const SITE_DESCRIPTION =
+  "Pushkar Jha is a computer science student and software developer in New Delhi, building clean, scalable applications.";
+
 export const metadata: Metadata = {
-  title: "Quiet Space",
-  description: "Quiet Space",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_TITLE,
+    template: "%s · Pushkar Jha",
+  },
+  description: SITE_DESCRIPTION,
+  icons: {
+    icon: "/favicon.ico",
+  },
   openGraph: {
-    title: "Quiet Space",
-    description: "Quiet Space",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
     siteName: "Quiet Space",
+    type: "website",
+    locale: "en_US",
   },
   twitter: {
-    title: "Quiet Space",
-    description: "Quiet Space",
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
 };
 
