@@ -25,6 +25,29 @@ export default function BackgroundCharacter() {
     imgOpacity = 0.14;
   }
 
+  // Home and the other default pages: on laptops the big katakana lettering,
+  // on phones the original character (unchanged).
+  if (!isListenPage && !isWorkPage && !isProjectsPage) {
+    return (
+      <>
+        <Layer
+          className="absolute top-[136px] right-[260px] pointer-events-none z-0 max-[768px]:hidden bg-character"
+          src="/menacing.png"
+          imgClassName="h-[80vh] w-auto block"
+          opacity={0.5}
+          pixelated={false}
+        />
+        <Layer
+          className="fixed bottom-[-20px] right-[-20px] w-[575px] pointer-events-none z-0 scale-x-[-1] min-[769px]:hidden max-[768px]:w-[130vw] max-[768px]:max-w-[550px] max-[768px]:opacity-80 max-[768px]:bottom-[-10px] bg-character"
+          src="/character.png"
+          imgClassName="w-full h-auto block"
+          opacity={0.12}
+          pixelated
+        />
+      </>
+    );
+  }
+
   return (
     <div className={containerClassName} aria-hidden="true">
       {/* Her silhouette in the page colour, so the halftone squares behind stop at her outline. */}
@@ -47,6 +70,46 @@ export default function BackgroundCharacter() {
         alt=""
         className={`relative ${imgClassName}`}
         style={{ imageRendering: "pixelated", opacity: imgOpacity }}
+      />
+    </div>
+  );
+}
+
+/* One background picture: its colour is the page colour inside a mask of the
+   picture's own shape, so the halftone squares behind stop at its outline. */
+function Layer({
+  className,
+  src,
+  imgClassName,
+  opacity,
+  pixelated,
+}: {
+  className: string;
+  src: string;
+  imgClassName: string;
+  opacity: number;
+  pixelated: boolean;
+}) {
+  return (
+    <div className={className} aria-hidden="true">
+      <div
+        className="absolute inset-0"
+        style={{
+          background: "var(--color-background)",
+          WebkitMaskImage: `url(${src})`,
+          maskImage: `url(${src})`,
+          WebkitMaskSize: "100% 100%",
+          maskSize: "100% 100%",
+          WebkitMaskRepeat: "no-repeat",
+          maskRepeat: "no-repeat",
+        }}
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt=""
+        className={`relative ${imgClassName}`}
+        style={{ imageRendering: pixelated ? "pixelated" : "auto", opacity }}
       />
     </div>
   );

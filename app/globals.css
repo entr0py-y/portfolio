@@ -7,12 +7,12 @@
    ========================================= */
 
 @theme {
-  --color-background: #fdfdfb;
+  --color-background: #f5efe4;
   --color-on-background: #1a1a1a;
-  --color-surface: #faf9f5;
+  --color-surface: #fbf7ef;
   --color-on-surface: #1a1c1a;
   --color-outline: #747878;
-  --color-outline-variant: #c4c7c7;
+  --color-outline-variant: #cfc4b1;
   --color-secondary: #7c5357;
   --color-accent: #22c55e;
   --color-accent-hover: #4ade80;
@@ -20,7 +20,7 @@
   --color-section-header: #1a1a1a;
   --color-muted: #e5e5e1;
 
-  --color-paper: #f6f3ec;
+  --color-paper: #efe6d6;
   --color-rule: rgba(26, 26, 26, 0.1);
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-soft: cubic-bezier(0.45, 0, 0.2, 1);
@@ -149,15 +149,15 @@ html.has-entered .preloader-overlay {
 
 html.dark-mode {
   /* Very dark warm beige rather than pure black */
-  --color-background: #15120e;
+  --color-background: #221e18;
   --color-on-background: #fdfdfb;
-  --color-surface: #201c17;
+  --color-surface: #332c25;
   --color-on-surface: #fdfdfb;
-  --color-outline: #a0a0a0;
-  --color-outline-variant: #3e3830;
+  --color-outline: #b8b0a6;
+  --color-outline-variant: #5a5146;
   --color-highlight: #eeddd0;
   --color-section-header: #aa8970;
-  --color-paper: #1b1813;
+  --color-paper: #2e2820;
   --color-rule: rgba(253, 253, 251, 0.1);
 }
 
@@ -911,6 +911,7 @@ img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 1.6s cubic-bezier(0.45, 0, 0.25, 1);
 }
 .st-cover::after {
   content: "";
@@ -982,6 +983,8 @@ img {
   object-fit: cover;
   z-index: -2;
   filter: grayscale(0.85) contrast(1.05);
+  /* Gentle start, long settle: the zoom unfolds instead of jumping */
+  transition: transform 1.6s cubic-bezier(0.45, 0, 0.25, 1), filter 0.9s var(--ease-soft);
 }
 .cell-ge .cell-face::after {
   content: "";
