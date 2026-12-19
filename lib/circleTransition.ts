@@ -3,12 +3,12 @@
  *
  * The browser snapshots the old page, `update` changes the DOM (route or theme),
  * and once `update` resolves the new state is revealed inside a circle growing
- * from the tap point. On phones the circle is smooth with a thin ring, animated in
- * CSS. On laptops and desktops it is pixelated: it is built from square cells, so its
- * edge is a staircase that grows one cell at a time. Each display frame the clips
+ * from the tap point. On phones the circle is smooth with a thin ring. On laptops
+ * and desktops it is pixelated: it is built from square cells, so its edge is a
+ * staircase that grows one cell at a time. Each display frame the clips
  * are recomputed and handed to the snapshots through --vt-clip (new page) and
- * --vt-old-clip (old page), see globals.css. The border is the one-cell gap between
- * the two, where the tan background shows through: both clips live on the same
+ * --vt-old-clip (old page), see globals.css. The border is the gap between the two,
+ * where the colour behind the snapshots shows through: both clips live on the same
  * snapshot, so the border always sits exactly on the circle's edge.
  * Because the new snapshot is only taken after `update` resolves, the reveal never
  * shows a half-loaded page.
@@ -79,6 +79,12 @@ function pixelDisc(cx: number, cy: number, r: number, cell: number): string {
   return `M${right.join(" L")} L${left.join(" L")}Z`;
 }
 
+/** A round disc of radius `r` around (cx, cy), as a path in snapshot pixels. */
+function smoothDisc(cx: number, cy: number, r: number): string {
+  if (r <= 0) return "M0 0Z";
+  return `M${cx - r} ${cy}A${r} ${r} 0 1 0 ${cx + r} ${cy}A${r} ${r} 0 1 0 ${cx - r} ${cy}Z`;
+}
+
 export function canAnimateCircle() {
   const doc = document as ViewTransitionDoc;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -129,14 +135,13 @@ export function runCircleTransition(
 
   running = true;
 
-  const startTransition = (before?: () => void) =>
+  const startTransition = () =>
     doc.startViewTransition!(async () => {
       // Set here, after the old page was captured, so it costs no extra restyle
       // before the press is handled. Colour transitions on links and buttons would
       // otherwise play inside the new snapshot and look like a second, mismatched fade.
       root.classList.add("no-transitions");
       await update();
-      before?.();
     });
 
   const done = (transition: { finished: Promise<void> }, cleanup: () => void) =>
@@ -148,46 +153,35 @@ export function runCircleTransition(
         root.classList.remove("no-transitions");
       });
 
-  // Phones: a smooth circle with a thin ring at its edge (black in light mode,
-  // off-white in dark), animated in CSS (see `html.vt-smooth` in globals.css).
+  // Phones get a smooth circle with a thin ring on its edge; laptops and desktops
+  // get the pixel circle with a tan border. Both work the same way: each frame the
+  // new page is clipped to a disc and the old page to everything outside a slightly
+  // larger disc. The gap between the two clips is the ring, and the colour behind
+  // the snapshots shows through it (see globals.css). Both clips live on the same
+  // snapshot, so the ring always sits exactly on the circle's edge.
+  let disc: (r: number) => string;
+  let border: number;
+  let radius: number;
   if (phone) {
-    const radius = Math.ceil(Math.hypot(Math.max(x, w - x), Math.max(oy, h - oy))) + 2;
-    root.style.setProperty("--vt-x", `${x}px`);
-    root.style.setProperty("--vt-y", `${oy}px`);
-    root.style.setProperty("--vt-r", `${radius}px`);
-    // The ring layer is positioned like the page itself, so it uses the raw tap point.
-    root.style.setProperty("--vt-ry", `${y}px`);
+    // Thin ring: black in light mode, off-white in dark (html.vt-smooth).
+    border = withRing ? 2 : 0;
+    radius = Math.ceil(Math.hypot(Math.max(x, w - x), Math.max(oy, h - oy))) + border + 2;
+    disc = (r) => smoothDisc(x, oy, r);
     root.classList.add("vt-smooth");
-
-    // An empty full-screen element that exists only in the new state: it gives the
-    // ring its own layer (::view-transition-new(vt-ring)) above the page.
-    const ring = document.createElement("div");
-    ring.setAttribute("aria-hidden", "true");
-    ring.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:-1;view-transition-name:vt-ring";
-
-    const transition = startTransition(() => {
-      if (withRing) document.body.appendChild(ring);
-    });
-    return done(transition, () => {
-      ring.remove();
-      root.classList.remove("vt-smooth");
-    });
+  } else {
+    // Cell size in CSS pixels, chosen so that one cell is a whole number of device
+    // pixels. Cell edges then land exactly on the screen's pixel grid: no blurred
+    // half-pixel edges, and the staircase stays crisp on any screen density.
+    const dpr = window.devicePixelRatio || 1;
+    const cell = Math.round(CELL_DESKTOP * dpr) / dpr;
+    border = withRing ? cell : 0;
+    // Reaches the farthest corner, plus a cell of margin.
+    radius = Math.ceil(Math.hypot(Math.max(x, w - x), Math.max(oy, h - oy))) + cell;
+    disc = (r) => pixelDisc(x, oy, r, cell);
   }
-
-  // Laptops and desktops: the pixel circle with a tan border.
-  // Cell size in CSS pixels, chosen so that one cell is a whole number of device
-  // pixels. Cell edges then land exactly on the screen's pixel grid: no blurred
-  // half-pixel edges, and the staircase stays crisp on any screen density.
-  const dpr = window.devicePixelRatio || 1;
-  const cell = Math.round(CELL_DESKTOP * dpr) / dpr;
-  // Reaches the farthest corner, plus a cell of margin.
-  const radius = Math.ceil(Math.hypot(Math.max(x, w - x), Math.max(oy, h - oy))) + cell;
-
-  const disc = (r: number) => pixelDisc(x, oy, r, cell);
   // A rectangle far bigger than any screen: with even-odd filling, this plus a disc
   // is "everything except the disc".
   const everywhere = "M-99999 -99999H99999V99999H-99999Z";
-  const border = withRing ? cell : 0;
 
   const transition = startTransition();
 
@@ -205,7 +199,7 @@ export function runCircleTransition(
           return;
         }
         const r = radius * ease(t);
-        // New page inside, old page outside, a one-cell gap between (the border).
+        // New page inside, old page outside, the ring in the gap between.
         root.style.setProperty("--vt-clip", `path("${disc(r - border)}")`);
         if (border) root.style.setProperty("--vt-old-clip", `path(evenodd, "${everywhere} ${disc(r)}")`);
         raf = requestAnimationFrame(frame);
@@ -218,5 +212,6 @@ export function runCircleTransition(
     cancelAnimationFrame(raf);
     root.style.removeProperty("--vt-clip");
     root.style.removeProperty("--vt-old-clip");
+    root.classList.remove("vt-smooth");
   });
 }

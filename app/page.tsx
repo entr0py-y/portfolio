@@ -179,9 +179,10 @@ export default function Home() {
               </svg>
               <span className="mono text-[11px] opacity-60">@entr0py-y</span>
             </div>
-            <svg className="gh-line" viewBox="0 0 240 120" aria-hidden="true" preserveAspectRatio="none">
-              <path d="M0 96 C 40 80, 60 100, 96 64 S 150 20, 186 44 S 226 30, 240 12" />
-            </svg>
+            <div className="gh-term mono" aria-hidden="true">
+              <span className="gh-prompt">~</span> git push
+              <span className="gh-caret" />
+            </div>
             <div className="gh-graph" aria-hidden="true">
               {ghCells.map((l, i) => (
                 <i key={i} style={{ opacity: GH_LEVELS[l] }} />
