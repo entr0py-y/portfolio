@@ -311,8 +311,9 @@ a, button {
    ========================================= */
 
 /* One circle reveal for navigation and the theme toggle (lib/circleTransition.ts).
-   Laptops and desktops get a pixel circle: each frame the script clips the new page to a disc of square cells (--vt-clip) and
-   the old page to everything outside a disc one cell larger (--vt-old-clip). In the
+   Laptops and desktops get a pixel circle: each frame the script clips the new page to a disc of square cells and
+   the old page to everything outside a disc one cell larger (animated on the snapshots
+   themselves; --vt-clip and --vt-old-clip are only the fallback for older engines). In the
    one-cell gap between them the tan background below shows through: the border,
    the colour of "sylk" in the logo. The theme toggle leaves no gap, so no border.
    The invisible hold animation keeps the transition alive for its full length. */
@@ -377,8 +378,17 @@ html.dark-mode .halftone-bg {
 #theme-gate {
   display: none;
 }
+/* One colour whatever the saved theme: a warm tan between the light cream and the
+   dark brown, so the choice itself doesn't lean either way. */
 html.gate {
+  --gate-bg: #c4b097;
+  --gate-ink: #221e18;
+  --gate-ink-soft: #4a4036;
   overflow: hidden;
+  background-color: var(--gate-bg);
+}
+html.gate body {
+  background-color: var(--gate-bg);
 }
 html.gate #theme-gate {
   position: fixed;
@@ -387,7 +397,7 @@ html.gate #theme-gate {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-background);
+  background: var(--gate-bg);
   font-family: var(--font-body);
 }
 #theme-gate .tg-bar {
@@ -396,12 +406,12 @@ html.gate #theme-gate {
   max-width: 80vw;
   height: 1px;
   overflow: hidden;
-  background: var(--color-outline-variant, #c4c7c7);
+  background: rgba(34, 30, 24, 0.2);
 }
 #theme-gate .tg-fill {
   position: absolute;
   inset: 0 auto 0 0;
-  background: var(--color-on-background);
+  background: var(--gate-ink);
   transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
 #theme-gate .tg-choice {
@@ -432,7 +442,7 @@ html.gate #theme-gate {
   font-weight: 500;
   letter-spacing: 0.04em;
   line-height: 1;
-  color: var(--color-outline);
+  color: var(--gate-ink-soft);
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
@@ -440,19 +450,19 @@ html.gate #theme-gate {
 }
 #theme-gate .tg-opt:hover,
 #theme-gate .tg-opt:focus-visible {
-  color: var(--color-on-background);
+  color: var(--gate-ink);
   outline: none;
 }
 #theme-gate .tg-sep {
   font-size: 11px;
-  color: var(--color-outline-variant, #a3a3a3);
+  color: rgba(34, 30, 24, 0.4);
 }
 #theme-gate .tg-hint {
   margin: 0;
   font-size: 11px;
   font-style: italic;
   letter-spacing: 0.02em;
-  color: var(--color-outline);
+  color: var(--gate-ink-soft);
   opacity: 0.8;
 }
 
