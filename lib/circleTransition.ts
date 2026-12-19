@@ -26,7 +26,7 @@ const CELL_DESKTOP = 14; // px per pixel of the reveal (laptops and desktops)
 
 let running = false;
 
-/** CSS `ease` curve: cubic-bezier(0.25, 0.1, 0.25, 1). */
+/** A CSS cubic-bezier timing curve, evaluated in JS. */
 function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
   const bx = (s: number) => 3 * (1 - s) * (1 - s) * s * x1 + 3 * (1 - s) * s * s * x2 + s * s * s;
   const by = (s: number) => 3 * (1 - s) * (1 - s) * s * y1 + 3 * (1 - s) * s * s * y2 + s * s * s;
@@ -43,7 +43,9 @@ function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
     return by((lo + hi) / 2);
   };
 }
-const ease = cubicBezier(0.25, 0.1, 0.25, 1);
+// Moves from the very first frame (so the reveal answers the press at once) and
+// still settles softly. The phone reveal in globals.css uses the same curve.
+const ease = cubicBezier(0.2, 0.45, 0.3, 1);
 
 /**
  * The outline of every cell whose centre lies inside a circle of radius `r` around

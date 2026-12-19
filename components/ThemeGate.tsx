@@ -100,8 +100,9 @@ export default function ThemeGate() {
         }
         html.classList.remove("gate");
         window.dispatchEvent(new Event("themechange"));
-        // Give React a moment to render the toggle icon for the new theme.
-        await wait(50);
+        // One tick for React to render the toggle icon for the new theme. The new
+        // page stays live inside the circle, so nothing longer is needed.
+        await wait(0);
       },
       { ring: false }
     ).finally(() => setPhase("done"));

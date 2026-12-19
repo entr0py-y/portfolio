@@ -354,7 +354,7 @@ html.vt-smooth::view-transition-old(root) {
   clip-path: none;
 }
 html.vt-smooth::view-transition-new(root) {
-  animation: vt-circle 2000ms ease both;
+  animation: vt-circle 2000ms cubic-bezier(0.2, 0.45, 0.3, 1) both;
 }
 @keyframes vt-circle {
   from { clip-path: circle(0px at var(--vt-x) var(--vt-y)); }
@@ -381,7 +381,7 @@ html.vt-smooth::view-transition-new(root) {
     var(--ring-c) calc(var(--vt-ring-r) + 1px),
     transparent calc(var(--vt-ring-r) + 1.75px)
   );
-  animation: vt-ring 2000ms ease both;
+  animation: vt-ring 2000ms cubic-bezier(0.2, 0.45, 0.3, 1) both;
 }
 html.dark-mode::view-transition-new(vt-ring) {
   --ring-c: #fdfdfb;

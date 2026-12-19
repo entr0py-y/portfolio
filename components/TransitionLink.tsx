@@ -38,25 +38,31 @@ function ensureListeners() {
 }
 
 /**
- * Resolves once the page that just rendered has its fonts and images ready, so the
- * circle reveals finished content instead of a page that is still loading.
- * Capped so a slow image can never freeze navigation.
+ * Resolves once the images the new page shows on screen are ready, so the circle
+ * opens on finished content. Only images inside the viewport count: lazy images and
+ * anything further down never block the reveal. The wait is capped short, so the
+ * circle always starts right after the press; an image that is still loading then
+ * fills in during the reveal, because the new page stays live inside the circle.
  */
-export function waitForPageReady(capMs = 1500): Promise<void> {
-  const fonts = document.fonts?.ready ?? Promise.resolve();
-  const images = Array.from(document.images)
-    .filter((img) => !img.complete)
-    .map(
-      (img) =>
-        new Promise<void>((resolve) => {
-          img.addEventListener("load", () => resolve(), { once: true });
-          img.addEventListener("error", () => resolve(), { once: true });
-        })
-    );
+export function waitForPageReady(capMs = 150): Promise<void> {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const onScreen = Array.from(document.images).filter((img) => {
+    if (img.complete || img.loading === "lazy") return false;
+    const r = img.getBoundingClientRect();
+    return r.width > 0 && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw;
+  });
+  if (!onScreen.length) return Promise.resolve();
+  const loaded = onScreen.map(
+    (img) =>
+      new Promise<void>((resolve) => {
+        img.addEventListener("load", () => resolve(), { once: true });
+        img.addEventListener("error", () => resolve(), { once: true });
+      })
+  );
   // setTimeout, not requestAnimationFrame: rAF is paused while a view transition runs.
-  const settled = Promise.all([fonts, ...images]).then(() => undefined);
   const cap = new Promise<void>((r) => setTimeout(r, capMs));
-  return Promise.race([settled, cap]);
+  return Promise.race([Promise.all(loaded).then(() => undefined), cap]);
 }
 
 /**
@@ -67,7 +73,7 @@ export function RouteTransitionListener() {
   const pathname = usePathname();
   useEffect(() => {
     let cancelled = false;
-    waitForPageReady(600).then(() => {
+    waitForPageReady().then(() => {
       if (!cancelled) finishPending();
     });
     return () => {
@@ -109,7 +115,6 @@ export default function TransitionLink({ children, href, className, onClick, ...
       y = r.top + r.height / 2;
     }
 
-    router.prefetch(href);
     runCircleTransition(
       x,
       y,
@@ -126,8 +131,19 @@ export default function TransitionLink({ children, href, className, onClick, ...
     );
   }, [onClick, href, pathname, router]);
 
+  // Fetch the page as soon as the button is pressed, so it is ready by the time
+  // the click lands on release.
+  const { onPointerDown } = props;
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent<HTMLAnchorElement>) => {
+      onPointerDown?.(e);
+      if (e.button === 0 && href.startsWith("/")) router.prefetch(href);
+    },
+    [onPointerDown, href, router]
+  );
+
   return (
-    <Link {...props} href={href} onClick={handleClick} className={className}>
+    <Link {...props} href={href} onClick={handleClick} onPointerDown={handlePointerDown} className={className}>
       {children}
     </Link>
   );
