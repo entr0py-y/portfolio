@@ -178,7 +178,7 @@ export default function PlayingPage() {
                     />
                   </div>
                   <div className="flex flex-col min-w-0 flex-1">
-                    <span className="text-[12px] font-semibold text-[var(--color-on-background)] truncate group-hover:text-[var(--color-highlight)] transition-colors">
+                    <span className="text-[12px] font-semibold text-[var(--color-on-background)] truncate pencil group-hover:text-[var(--color-highlight)] transition-colors">
                       {game.name}
                     </span>
                     <div className="flex items-center gap-2 text-[10.5px] text-[var(--color-outline)] mt-0.5">

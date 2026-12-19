@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import TransitionLink from "@/components/TransitionLink";
+import { CellFoot, CellGo } from "@/components/BentoParts";
 import { loadSteamData, peekSteamData } from "@/lib/steam-cache";
 
 interface Game {
@@ -17,6 +18,10 @@ interface SteamData {
   recentlyPlayed: Game[];
 }
 
+// Steam's tall library art, for the tall desktop cell; the wide capsule is the fallback
+const poster = (appid: number) =>
+  `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${appid}/library_600x900.jpg`;
+
 const hrs = (h: number) => `${h < 10 ? h.toFixed(1) : Math.round(h)}h`;
 
 export default function SteamTile() {
@@ -27,6 +32,7 @@ export default function SteamTile() {
   });
 
   const [coverFailed, setCoverFailed] = useState(false);
+  const [posterFailed, setPosterFailed] = useState(false);
 
   useEffect(() => {
     if (data) return;
@@ -55,54 +61,66 @@ export default function SteamTile() {
   const [now, ...rest] = visible;
 
   return (
-    <TransitionLink href="/play" className="tile tile-flat tile-st">
-      <div className="st-head">
-        <span className="st-live">
-          {now ? "recent" : "steam"}
-        </span>
-        {data && (
-          <span className="mono">
-            {data.totalGames} games · {data.totalPlaytimeHours}h
-          </span>
-        )}
-      </div>
-
-      <div className="st-main">
-        {now ? (
-          <>
-            <div className="st-cover">
-              {!coverFailed ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={now.imageUrl} alt="" decoding="async" onError={() => setCoverFailed(true)} />
-              ) : (
-                <span className="st-cover-fallback">{now.name}</span>
-              )}
+    <TransitionLink href="/play" className="cell cell-st">
+      <div className="cell-face">
+        <div className={`st-cover${now ? "" : " st-skeleton"}`}>
+          {now &&
+            (!coverFailed ? (
+              <picture>
+                {!posterFailed && <source media="(min-width: 641px)" srcSet={poster(now.appid)} />}
+                <img
+                  src={now.imageUrl}
+                  alt=""
+                  decoding="async"
+                  onError={(e) =>
+                    // The poster failed: fall back to the wide capsule. The capsule failed: show the name.
+                    !posterFailed && e.currentTarget.currentSrc.includes("library_600x900")
+                      ? setPosterFailed(true)
+                      : setCoverFailed(true)
+                  }
+                />
+              </picture>
+            ) : (
+              <span className="st-cover-fallback">{now.name}</span>
+            ))}
+          <span className="st-chip mono">{now ? "recent" : "steam"}</span>
+          {now && (
+            <div className="st-now">
+              <div className="st-name">{now.name}</div>
+              <div className="st-meta mono">
+                {now.playtimeThisWeek ? `${hrs(now.playtimeThisWeek)} this week · ` : ""}
+                {hrs(now.playtimeTotal)} total
+              </div>
             </div>
-            <div className="st-name">{now.name}</div>
-            <div className="st-meta mono">
-              {now.playtimeThisWeek ? `${hrs(now.playtimeThisWeek)} this week · ` : ""}
-              {hrs(now.playtimeTotal)} total
-            </div>
-            <ul className="st-rest">
-              {rest.slice(0, 2).map((g) => (
-                <li key={g.appid}>
-                  <span>{g.name}</span>
-                  <span className="mono">{hrs(g.playtimeTotal)}</span>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <div className="st-cover st-skeleton" />
-        )}
-      </div>
-
-      <div className="tile-body">
-        <div>
-          <div className="tile-title">Steam</div>
-          <div className="tile-jp">ゲーム</div>
+          )}
         </div>
+
+        {rest.length > 0 && (
+          <ul className="st-rest">
+            {rest.slice(0, 2).map((g) => (
+              <li key={g.appid}>
+                <span>{g.name}</span>
+                <span className="mono">{hrs(g.playtimeTotal)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <CellFoot
+          title="Steam"
+          jp="ゲーム"
+          aside={
+            data && (
+              <>
+                {data.totalGames} games
+                <br />
+                {data.totalPlaytimeHours}h played
+              </>
+            )
+          }
+        />
       </div>
+      <CellGo />
     </TransitionLink>
   );
 }

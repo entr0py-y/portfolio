@@ -92,7 +92,7 @@ export default function GearPage() {
                     {/* Info */}
                     <div className="p-2.5 max-[500px]:p-1.5 flex flex-col gap-0.5">
                       <div className="flex items-center justify-between gap-0.5">
-                        <span className="text-[11.5px] max-[500px]:text-[10px] font-semibold text-[var(--color-on-background)] truncate">
+                        <span className="text-[11.5px] max-[500px]:text-[10px] font-semibold text-[var(--color-on-background)] truncate pencil">
                           {item.name}
                         </span>
                         <span className="text-[10px] max-[500px]:text-[8px] text-[var(--color-outline)] opacity-70 group-hover:opacity-100 group-hover:text-[var(--color-highlight)] transition-colors shrink-0">

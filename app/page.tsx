@@ -4,6 +4,7 @@ import TransitionLink from "@/components/TransitionLink";
 import CopyEmailButton from "@/components/CopyEmailButton";
 import SiteFooter from "@/components/SiteFooter";
 import SteamTile from "@/components/SteamTile";
+import { CellFoot, CellGo } from "@/components/BentoParts";
 import { links } from "@/lib/pages";
 import { featuredProjects } from "@/lib/projects";
 
@@ -156,7 +157,7 @@ export default function Home() {
                 </span>
               )}
               <span className="featured-body">
-                <span className="featured-name display">{p.name}</span>
+                <span className="featured-name display pencil">{p.name}</span>
                 <span className="featured-kind">{p.kind}</span>
                 <span className="featured-summary">{p.summary}</span>
                 <span className="featured-link mono">{new URL(main.href).host} ↗</span>
@@ -188,37 +189,40 @@ export default function Home() {
             </div>
             <div className="tile-body">
               <div>
-                <div className="tile-title">GitHub</div>
+                <div className="tile-title pencil">GitHub</div>
                 <div className="tile-jp">コード</div>
               </div>
             </div>
           </a>
 
-          {/* 2. Steam */}
+          {/* 2. Steam: the latest game as a poster */}
           <SteamTile />
 
-          {/* 3. Gears */}
-          <TransitionLink href="/gear" className="tile tile-ge">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/gear/setup.jpg" alt="" loading="eager" />
-            <div className="tile-body">
-              <div>
-                <div className="tile-title">Gears</div>
-                <div className="tile-jp">道具</div>
-              </div>
+          {/* 3. Gears: the setup through a viewfinder */}
+          <TransitionLink href="/gear" className="cell cell-ge">
+            <div className="cell-face">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/gear/setup.jpg" alt="" loading="eager" />
+              <span className="ge-focus" aria-hidden="true" />
+              <CellFoot title="Gears" jp="道具" />
             </div>
+            <CellGo />
           </TransitionLink>
 
-          {/* 4. Sketches */}
-          <TransitionLink href="/sketch" className="tile tile-sk">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/sketch/sketch3.jpeg" alt="" loading="eager" />
-            <div className="tile-body">
-              <div>
-                <div className="tile-title">Sketches</div>
-                <div className="tile-jp">スケッチ</div>
-              </div>
+          {/* 4. Sketches: two pages, one on top of the other */}
+          <TransitionLink href="/sketch" className="cell cell-sk">
+            <div className="cell-face">
+              <span className="sk-sheet sk-back" aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/sketch/sketch5.jpeg" alt="" loading="eager" />
+              </span>
+              <span className="sk-sheet sk-front" aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/sketch/sketch3.jpeg" alt="" loading="eager" />
+              </span>
+              <CellFoot title="Sketches" jp="スケッチ" />
             </div>
+            <CellGo />
           </TransitionLink>
         </div>
       </section>
@@ -234,8 +238,7 @@ export default function Home() {
           </TransitionLink>
           <div className="pl-[84px] max-[768px]:pl-0 relative z-[3]">
             <div className="eyebrow mb-2">now on repeat</div>
-            <div className="display text-[40px] leading-none mb-1">Plastic Airbag</div>
-            <div className="text-[13px] text-[var(--color-outline)] mb-4">what I disappear into</div>
+            <div className="display text-[40px] leading-none mb-4">Plastic Airbag</div>
             <TransitionLink href="/listen" className="btn-line text-[12px] h-[34px]">
               <svg viewBox="0 0 24 24" fill="currentColor" className="w-[11px] h-[11px]">
                 <path d="M6 4l14 8-14 8z" />

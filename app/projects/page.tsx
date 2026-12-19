@@ -23,7 +23,7 @@ export default function ProjectsPage() {
             <span className="p-num">{String(i + 1).padStart(2, "0")}</span>
             <div className="min-w-0">
               <div className="flex items-start justify-between gap-4 flex-wrap mb-3">
-                <h2 className="p-title m-0 font-normal">{p.name}</h2>
+                <h2 className="p-title pencil m-0 font-normal">{p.name}</h2>
                 <div className="flex items-center gap-2 pt-2">
                   {p.links.map((l) => (
                     <a
